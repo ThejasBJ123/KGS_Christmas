@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col bg-forest-950">
+  {% include "partials/navbar.html" %}
+
+  <main class="relative flex flex-1 flex-col justify-between overflow-hidden bg-gradient-to-br from-forest-950 via-[#072b1a] to-forest-900 text-ivory">
+    <!-- Three.js 3D Christmas Tree, Floating Gifts & 3D Snowfall -->
+    <div id="festive-3d-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-90"></div>
+
+    <!-- Ambient Radial Glows -->
+    <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-16 z-0 h-96 w-96 rounded-full bg-gold-400/10 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute right-10 top-12 z-0 h-[26rem] w-[26rem] rounded-full bg-emerald-400/10 blur-3xl"></div>
+
+    <!-- Twinkling Festive Garland Strip -->
+    <div aria-hidden="true" class="relative z-10 flex justify-around border-b border-gold-400/20 bg-forest-950/65 py-2 backdrop-blur-sm">
+      {% for i in "123456789012345678"|make_list %}
+        <span class="h-2 w-2 rounded-full animate-twinkle {% if forloop.counter0|divisibleby:3 %}bg-gold-300 shadow-[0_0_10px_#E8C868]{% elif forloop.counter0|add:2|divisibleby:3 %}bg-crimson-600 shadow-[0_0_10px_#A62639]{% else %}bg-emerald-300 shadow-[0_0_10px_#6EE7B7]{% endif %}"></span>
+      {% endfor %}
+    </div>
+
+    <!-- Main Hero Row -->
+    <div class="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-12">
+      <div class="animate-fade-up lg:col-span-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-gold-400/45 bg-forest-950/75 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-300 shadow-lg backdrop-blur-md">
+          Kaizentrix Global Solutions Pvt. Ltd.
+        </div>
+
+        <h1 class="mt-5 font-serif text-4xl font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+          {% if event %}{{ event.event_name }}{% else %}KGS Secret Santa 2026{% endif %}
+        </h1>
+
+        <p class="text-gold-shimmer mt-3 font-serif text-xl font-semibold italic sm:text-2xl">
+          Share the Joy. Surprise Someone. Celebrate Together!
+        </p>
+
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-ivory/85">
+          Register with your details, log in when the countdown opens, and spin the wheel to reveal your unique Secret Santa partner.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3.5">
+          {% if session_role == "EMPLOYEE" %}
+            <a href="/dashboard" class="btn-gold px-6 py-3 text-base shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition hover:-translate-y-0.5">
+              Open My Spin Portal →
+            </a>
+          {% elif session_role == "ADMIN" %}
+            <a href="/admin" class="btn-gold px-6 py-3 text-base shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition hover:-translate-y-0.5">
+              Open Admin Dashboard →
+            </a>
+          {% else %}
+            <a href="/register" class="btn-gold px-6 py-3 text-base shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition hover:-translate-y-0.5">
+              Register to Participate →
+            </a>
+            <a href="/login" class="inline-flex items-center justify-center rounded-xl border border-gold-400/45 bg-forest-950/65 px-6 py-3 text-base font-semibold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-forest-800">
+              Login
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="mt-7 flex flex-wrap gap-3 text-xs sm:text-sm text-ivory/85">
+          <div class="flex items-center gap-2 rounded-full border border-white/15 bg-forest-950/65 px-3.5 py-1.5 backdrop-blur-sm">
+            <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-gold-400"></span>
+            <span>Phase: <strong class="text-white">{{ status_label }}</strong></span>
+          </div>
+          <div class="flex items-center gap-2 rounded-full border border-white/15 bg-forest-950/65 px-3.5 py-1.5 backdrop-blur-sm">
+            <span><strong class="text-white">{{ participant_count }}</strong> Participants</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open 3D Stage Showcase on Right -->
+      <div class="flex min-h-[260px] flex-col items-center justify-end lg:col-span-6 lg:min-h-[380px]">
+        <div class="rounded-full border border-gold-400/30 bg-forest-950/55 px-4 py-1.5 text-[11px] font-semibold tracking-wide text-gold-200/90 backdrop-blur-md">
+          Move cursor to orbit the 3D Christmas scene
+        </div>
+      </div>
+    </div>
+
+    <!-- Aligned Bottom Glassmorphic Info Dock -->
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+      <div class="grid gap-4 md:grid-cols-3">
+        <!-- Countdown Card -->
+        <div class="tilt-3d-card relative h-full overflow-hidden rounded-2xl border border-gold-400/25 bg-forest-950/65 p-5 backdrop-blur-md" data-max-tilt="5" data-countdown-target="{{ celebration_target }}">
+          <div class="tilt-3d-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"></div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">
+            Countdown to Gift Exchange
+          </div>
+          <div data-countdown-grid class="mt-3 grid grid-cols-4 gap-2">
+            <div class="rounded-xl border border-white/10 bg-forest-900/75 px-2 py-2.5 text-center">
+              <div data-unit="days" class="font-serif text-2xl font-bold tabular-nums text-white">00</div>
+              <div class="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300/90">Days</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-forest-900/75 px-2 py-2.5 text-center">
+              <div data-unit="hours" class="font-serif text-2xl font-bold tabular-nums text-white">00</div>
+              <div class="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300/90">Hours</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-forest-900/75 px-2 py-2.5 text-center">
+              <div data-unit="mins" class="font-serif text-2xl font-bold tabular-nums text-white">00</div>
+              <div class="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300/90">Mins</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-forest-900/75 px-2 py-2.5 text-center">
+              <div data-unit="secs" class="font-serif text-2xl font-bold tabular-nums text-white">00</div>
+              <div class="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300/90">Secs</div>
+            </div>
+          </div>
+          <div data-countdown-past class="mt-3 hidden font-serif text-lg font-bold text-white">
+            Happy Christmas Celebration!
+          </div>
+        </div>
+
+        {% if event %}
+        <!-- Event Schedule Card -->
+        <div class="tilt-3d-card relative h-full overflow-hidden rounded-2xl border border-gold-400/25 bg-forest-950/65 p-5 backdrop-blur-md" data-max-tilt="5">
+          <div class="tilt-3d-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"></div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Event Schedule</div>
+          <div class="mt-3 space-y-2.5 text-sm">
+            <div>
+              <div class="text-[11px] text-ivory/65">Registration Deadline</div>
+              <div class="font-semibold text-white">{{ event.registration_close_at|date:"d M Y, g:i A" }}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-ivory/65">Gift Exchange Celebration</div>
+              <div class="font-semibold text-white">{{ event.celebration_at|date:"d M Y, g:i A" }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Celebration Venue Card -->
+        <div class="tilt-3d-card relative h-full overflow-hidden rounded-2xl border border-gold-400/25 bg-forest-950/65 p-5 backdrop-blur-md" data-max-tilt="5">
+          <div class="tilt-3d-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"></div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Celebration Venue</div>
+          <div class="mt-3 text-sm">
+            <div class="font-semibold text-white">{{ event.venue }}</div>
+            {% if event.budget_guidance %}
+              <div class="mt-1.5 text-xs text-ivory/75">Budget: {{ event.budget_guidance }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+  {% include "partials/footer.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/festive_3d.js' %}"></script>
+<script src="{% static 'js/tilt_3d.js' %}"></script>
+<script src="{% static 'js/countdown.js' %}"></script>
+{% endblock %}

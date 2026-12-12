@@ -1,0 +1,56 @@
+<header class="sticky top-0 z-40 border-b border-gold-400/30 bg-forest-950/95 text-ivory backdrop-blur-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <a href="/" class="flex items-center gap-3">
+      {% include "partials/logo.html" with logo_class="h-10 w-10 shrink-0" %}
+      <div class="leading-tight">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">
+          Kaizentrix Global Solutions
+        </div>
+        <div class="font-serif text-lg font-bold text-white">
+          Secret Santa 2026
+        </div>
+      </div>
+    </a>
+
+    <nav class="hidden items-center gap-6 text-sm font-medium md:flex">
+      {% if session_role == "EMPLOYEE" %}
+        <a href="/dashboard" class="btn-gold py-2">
+          {% if user_name %}{{ user_name.split.0 }}'s Portal{% else %}Employee Portal{% endif %}
+        </a>
+      {% elif session_role == "ADMIN" %}
+        <a href="/admin" class="btn-gold py-2">
+          Admin Portal
+        </a>
+      {% else %}
+        <div class="flex items-center gap-2.5">
+          <a href="/register" class="btn-gold py-2">Register</a>
+          <a href="/login" class="inline-flex items-center gap-1.5 rounded-xl border border-gold-400/40 px-3.5 py-2 text-sm font-semibold text-ivory transition hover:bg-forest-800">
+            Login
+          </a>
+        </div>
+      {% endif %}
+    </nav>
+
+    <button type="button" id="mobile-nav-toggle" class="rounded-lg p-2 text-ivory hover:bg-forest-800 md:hidden" aria-label="Toggle Menu">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+
+  <div id="mobile-nav-menu" class="hidden border-t border-gold-400/20 bg-forest-900 px-4 py-4 md:hidden">
+    <div class="flex flex-col gap-3 text-sm font-medium">
+      {% if session_role == "EMPLOYEE" %}
+        <a href="/dashboard" class="btn-gold text-center">Employee Portal</a>
+      {% elif session_role == "ADMIN" %}
+        <a href="/admin" class="btn-gold text-center">Admin Portal</a>
+      {% else %}
+        <a href="/register" class="btn-gold text-center">Register</a>
+        <a href="/login" class="btn-secondary text-center">Login</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<script>
+  document.getElementById("mobile-nav-toggle")?.addEventListener("click", () => {
+    document.getElementById("mobile-nav-menu")?.classList.toggle("hidden");
+  });
+</script>

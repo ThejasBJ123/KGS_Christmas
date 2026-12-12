@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Control Center | KGS Secret Santa 2026{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-ivory">
+  <!-- 2-Tab Admin Header -->
+  <header class="border-b border-gold-400/30 bg-forest-950 text-ivory">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        {% include "partials/logo.html" with logo_class="h-9 w-9" %}
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Admin Control Center</div>
+          <div id="admin-event-title" class="font-serif text-lg font-bold text-white">KGS Secret Santa 2026</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden text-xs text-ivory/75 sm:inline">{{ admin_name }} ({{ admin_email }})</span>
+        <button type="button" id="btn-admin-logout" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest-800">
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-4 pb-3 sm:px-6 lg:px-8">
+      <div class="inline-flex gap-2 rounded-xl bg-forest-900/70 p-1">
+        <button type="button" id="tab-dashboard" class="inline-flex items-center gap-2 rounded-lg bg-gold-400 px-4 py-2 text-xs font-bold text-forest-950 shadow">
+          1. Dashboard & Reports
+        </button>
+        <button type="button" id="tab-employees" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold text-ivory/80 hover:text-white">
+          2. Employee Details & Secret Partners
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div id="admin-banner" class="hidden"></div>
+
+    <!-- TAB 1: DASHBOARD & REPORTS -->
+    <section id="panel-dashboard" class="space-y-6">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="festive-card p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-forest-900/60">Total Employees</div>
+          <div id="stat-eligible" class="mt-2 font-serif text-3xl font-bold text-forest-950">0</div>
+        </div>
+        <div class="festive-card p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-forest-900/60">Confirmed Participants</div>
+          <div id="stat-confirmed" class="mt-2 font-serif text-3xl font-bold text-forest-950">0</div>
+        </div>
+        <div class="festive-card p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-forest-900/60">Secret Partners Assigned</div>
+          <div id="stat-assigned" class="mt-2 font-serif text-3xl font-bold text-forest-950">0</div>
+        </div>
+        <div class="festive-card p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-forest-900/60">Spun / Revealed</div>
+          <div id="stat-spun" class="mt-2 font-serif text-3xl font-bold text-forest-950">0 / 0</div>
+        </div>
+      </div>
+
+      <!-- Download Reports & Actions -->
+      <div class="festive-card p-6">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-crimson-600">Reports & Exports</div>
+            <h2 class="mt-0.5 font-serif text-xl font-bold text-forest-950">Secret Santa Reports & Downloads</h2>
+            <p id="report-meta" class="mt-1 text-xs text-forest-900/70">Loading report status...</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <a href="/api/admin/reports/export" class="btn-gold">Download Full Secret Santa Report (CSV)</a>
+            <a href="/api/admin/employees/export" class="btn-secondary">Download Employees CSV</a>
+            <button type="button" id="btn-send-emails" class="btn-primary hidden">Send Email Notifications</button>
+            <button type="button" id="btn-toggle-ev-settings" class="btn-secondary">Event Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spinner Countdown & Activation Control -->
+      <div class="festive-card border-gold-400/40 p-6">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-crimson-600">Employee Spin Control</div>
+            <h2 id="spinner-mode-title" class="mt-0.5 font-serif text-xl font-bold text-forest-950">Spin Activation & Countdown</h2>
+            <p class="mt-1 text-xs text-forest-900/70">
+              Employees spin after the draw is finalized and either the countdown reaches zero or you click <strong>Activate Spinner Now</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btn-spin-activate-now" class="btn-gold">Activate Spinner Now</button>
+            <button type="button" id="btn-spin-lock" class="btn-secondary">Lock Spinner</button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-end gap-3 border-t border-forest-900/10 pt-4">
+          <div>
+            <label class="mb-1 block text-xs font-semibold uppercase text-forest-900">Scheduled Spin Start (Countdown Target)</label>
+            <input id="spinner-unlock-input" type="datetime-local" class="input-field w-auto" />
+          </div>
+          <button type="button" id="btn-spin-next-day" class="btn-secondary">Set Next Day (+24h)</button>
+          <button type="button" id="btn-spin-save-schedule" class="btn-primary">Save Countdown Schedule</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Event Settings -->
+      <div id="event-settings-card" class="festive-card hidden p-6">
+        <h3 class="font-serif text-lg font-bold text-forest-950">Edit Event Details</h3>
+        <form id="form-event-settings" class="mt-4 grid gap-4 sm:grid-cols-2">
+          <input id="ev-name" required placeholder="Event Name" class="input-field" />
+          <input id="ev-venue" required placeholder="Venue" class="input-field" />
+          <input id="ev-budget" placeholder="Budget Guidance" class="input-field" />
+          <input id="ev-contact" placeholder="Coordinator Contact" class="input-field" />
+          <div class="flex justify-end gap-2 sm:col-span-2">
+            <button type="button" id="btn-close-ev-settings" class="btn-secondary">Close</button>
+            <button type="submit" class="btn-primary">Save Event Details</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Full Assignment & Spin Report Table -->
+      <div class="festive-card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-forest-900/10 px-6 py-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-forest-950">Live Assignment & Spin Report</h2>
+            <p class="text-xs text-forest-900/65">Complete overview of all Secret Santa pairs, spin reveals, and status.</p>
+          </div>
+          <button type="button" id="btn-retry-emails" class="btn-secondary hidden px-3 py-1.5 text-xs">Retry Failed Emails</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-forest-900/10 bg-forest-50 text-xs uppercase text-forest-900/70">
+              <tr>
+                <th class="px-4 py-3">Draw #</th>
+                <th class="px-4 py-3">Employee</th>
+                <th class="px-4 py-3">Assigned Secret Partner</th>
+                <th class="px-4 py-3">Draw Status</th>
+                <th class="px-4 py-3">Spin Status</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body" class="divide-y divide-forest-900/10"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Email & Audit Summary -->
+      <div id="logs-audit-grid" class="hidden grid gap-6 lg:grid-cols-2">
+        <div class="festive-card p-5">
+          <div class="text-sm font-bold text-forest-950">Recent Email Logs</div>
+          <div id="recent-email-logs" class="mt-3 max-h-56 space-y-2 overflow-y-auto text-xs"></div>
+        </div>
+        <div class="festive-card p-5">
+          <div class="text-sm font-bold text-forest-950">Recent Audit History</div>
+          <div id="recent-audit-logs" class="mt-3 max-h-56 space-y-2 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EMPLOYEE DETAILS & SECRET PARTNERS -->
+    <section id="panel-employees" class="hidden space-y-4">
+      <div id="draft-finalize-banner" class="hidden flex flex-col justify-between gap-3 rounded-xl border border-gold-400 bg-gold-100/70 px-5 py-3.5 text-sm text-forest-950 sm:flex-row sm:items-center">
+        <div>
+          <strong>Draft Partners Ready:</strong> Review or edit any Secret Partner below, then click <strong>Finalize & Enable Spin</strong> so employees can spin the wheel.
+        </div>
+        <button type="button" id="btn-finalize-banner" class="btn-gold shrink-0">Finalize & Enable Spin</button>
+      </div>
+
+      <div class="festive-card flex flex-col justify-between gap-4 border-gold-400/50 p-5 lg:flex-row lg:items-center">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-crimson-600">Secret Partner Assignment (No-Repeat Rule)</div>
+          <h2 class="font-serif text-xl font-bold text-forest-950">Employee Names & Auto-Assigned Secret Partners</h2>
+          <p class="mt-0.5 text-xs text-forest-900/70">
+            Click <strong>Auto-Assign Secret Partners</strong> to randomly assign a unique partner to every verified employee (never repeating or self-assigning), or click any Secret Partner Name below to adjust.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="btn-auto-assign" class="btn-gold">Auto-Assign Secret Partners</button>
+          <button type="button" id="btn-spin-again" class="btn-gold hidden">Spin Again</button>
+          <button type="button" id="btn-finalize-bar" class="btn-gold hidden">Finalize & Enable Spin</button>
+          <span id="badge-finalized-locked" class="hidden inline-flex items-center gap-1.5 rounded-xl bg-forest-100 px-3.5 py-2 text-xs font-bold text-forest-800">
+            Finalized & Locked
+          </span>
+        </div>
+      </div>
+
+      <div class="festive-card flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
+        <div class="flex flex-1 flex-wrap gap-2.5">
+          <input id="emp-search" placeholder="Search employee name, ID, or email..." class="input-field min-w-[200px] flex-1" />
+          <select id="emp-dept" class="input-field w-auto">
+            <option value="ALL">All Departments</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Product & Design">Product & Design</option>
+            <option value="People & HR">People & HR</option>
+            <option value="Finance & Operations">Finance & Operations</option>
+            <option value="Sales & Marketing">Sales & Marketing</option>
+            <option value="Customer Success">Customer Success</option>
+            <option value="General">General</option>
+          </select>
+          <select id="emp-status" class="input-field w-auto">
+            <option value="">All Statuses</option>
+            <option value="registered">Registered & Verified</option>
+            <option value="pending">Pending Registration</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-open-add-emp" class="btn-primary">Add Employee</button>
+          <button type="button" id="btn-open-import-csv" class="btn-secondary">Import CSV</button>
+        </div>
+      </div>
+
+      <div class="festive-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-forest-900/10 bg-forest-50 text-xs uppercase text-forest-900/70">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Employee Name</th>
+                <th class="px-4 py-3">Department</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Secret Partner Name</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employees-table-body" class="divide-y divide-forest-900/10"></tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-forest-900/10 px-4 py-3 text-xs">
+          <span id="emp-page-label">Page 1 of 1</span>
+          <div class="flex gap-2">
+            <button type="button" id="btn-emp-prev" class="btn-secondary px-3 py-1 text-xs">Previous</button>
+            <button type="button" id="btn-emp-next" class="btn-secondary px-3 py-1 text-xs">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDIT SECRET PARTNER MODAL -->
+  <div id="modal-edit-partner" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <h3 class="font-serif text-xl font-bold text-forest-950">Edit Secret Partner</h3>
+      <p class="mt-1 text-xs text-forest-900/70">
+        Pick an employee and choose their new Secret Partner. Swaps automatically prevent duplicate recipients or self-assignments.
+      </p>
+      <form id="form-edit-partner" class="mt-4 space-y-4">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase text-forest-900">1. Select Employee</label>
+          <select id="ep-giver-select" required class="input-field"></select>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase text-forest-900">2. Choose New Secret Partner (Own Name Excluded)</label>
+          <select id="ep-recipient-select" required class="input-field"></select>
+        </div>
+        <div id="ep-preview" class="hidden"></div>
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold uppercase text-forest-900">Reason / Note</label>
+          <input id="ep-reason" placeholder="Document reason for audit history" class="input-field" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="ep-cancel-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="ep-save-btn" disabled class="btn-primary">Save Secret Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FINALIZE MODAL -->
+  <div id="modal-finalize" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <h3 class="font-serif text-xl font-bold text-forest-950">Finalize & Enable Employee Spin</h3>
+      <p class="mt-2 text-sm text-forest-900/75">
+        Once finalized, pairs are locked and employees can spin the wheel according to your Countdown / Active schedule.
+      </p>
+      <div class="mt-4 space-y-2 rounded-xl bg-forest-50 p-4 text-xs">
+        <div>Eligible Participants: <strong id="fin-elig-count">0</strong></div>
+        <div>Total Assignments: <strong id="fin-assign-count">0</strong></div>
+        <div>No Self-Assignment Check: <strong id="fin-self-check">—</strong></div>
+        <div>No Duplicate Recipient Check: <strong id="fin-dup-check">—</strong></div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-finalize" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-confirm-finalize" class="btn-gold">Confirm & Finalize Draw</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD EMPLOYEE MODAL -->
+  <div id="modal-add-emp" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <h3 class="font-serif text-xl font-bold text-forest-950">Add Approved Employee</h3>
+      <form id="form-add-emp" class="mt-4 space-y-3">
+        <input id="ae-code" required placeholder="Employee ID (e.g. KGS012)" class="input-field" />
+        <input id="ae-name" required placeholder="Full Name" class="input-field" />
+        <input id="ae-email" required type="email" placeholder="Company Email" class="input-field" />
+        <input id="ae-phone" placeholder="Phone" class="input-field" />
+        <select id="ae-dept" class="input-field">
+          <option value="Engineering">Engineering</option>
+          <option value="Product & Design">Product & Design</option>
+          <option value="People & HR">People & HR</option>
+          <option value="Finance & Operations">Finance & Operations</option>
+          <option value="Sales & Marketing">Sales & Marketing</option>
+          <option value="Customer Success">Customer Success</option>
+          <option value="General">General</option>
+        </select>
+        <input id="ae-desig" required placeholder="Designation" class="input-field" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-add-emp" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT EMPLOYEE MODAL -->
+  <div id="modal-edit-emp" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <h3 id="ee-title" class="font-serif text-xl font-bold text-forest-950">Edit Employee</h3>
+      <form id="form-edit-emp" class="mt-4 space-y-3">
+        <input id="ee-name" required class="input-field" />
+        <input id="ee-email" required type="email" class="input-field" />
+        <select id="ee-dept" class="input-field">
+          <option value="Engineering">Engineering</option>
+          <option value="Product & Design">Product & Design</option>
+          <option value="People & HR">People & HR</option>
+          <option value="Finance & Operations">Finance & Operations</option>
+          <option value="Sales & Marketing">Sales & Marketing</option>
+          <option value="Customer Success">Customer Success</option>
+          <option value="General">General</option>
+        </select>
+        <input id="ee-desig" required class="input-field" />
+        <select id="ee-part-status" class="input-field">
+          <option value="NOT_ENROLLED">Not Enrolled</option>
+          <option value="REGISTERED">Registered</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="WITHDRAWN">Withdrawn</option>
+        </select>
+        <label class="flex items-center gap-2 text-xs font-medium">
+          <input id="ee-active" type="checkbox" /> Active Account
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-edit-emp" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CSV IMPORT MODAL -->
+  <div id="modal-import-csv" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <h3 class="font-serif text-xl font-bold text-forest-950">Bulk Import Employee Allowlist (CSV)</h3>
+      <p class="mt-1 text-xs text-forest-900/70">
+        Paste CSV rows with headers: <code>employee_code,full_name,email,phone,department,designation</code>
+      </p>
+      <form id="form-import-csv" class="mt-4 space-y-4">
+        <textarea id="csv-import-text" rows="7" class="input-field font-mono text-xs">employee_code,full_name,email,phone,department,designation
+KGS011,Neha Kapoor,neha.kapoor@kaizentrix.com,+91 98450 11011,Engineering,Software Engineer</textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-cancel-import-csv" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Import Employees</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/admin_portal.js' %}"></script>
+{% endblock %}

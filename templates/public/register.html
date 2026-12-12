@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Register | KGS Secret Santa 2026{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col">
+  {% include "partials/navbar.html" %}
+
+  <main class="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-12 sm:px-6">
+    <div class="mb-4">
+      <a href="/" class="inline-flex items-center gap-1.5 rounded-xl border border-forest-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-forest-900 shadow-sm transition hover:bg-forest-50">
+        ← Back to Home
+      </a>
+    </div>
+
+    <div class="festive-card overflow-hidden">
+      <div class="bg-forest-950 px-6 py-6 text-ivory sm:px-8">
+        <div class="text-xs font-bold uppercase tracking-[0.2em] text-gold-300">
+          KGS Secret Santa 2026
+        </div>
+        <h1 id="reg-heading" class="mt-1.5 font-serif text-2xl font-bold text-white">
+          Create Your Account
+        </h1>
+        <p id="reg-subheading" class="mt-1 text-sm text-ivory/75">
+          Fill in your details below to join the Secret Santa gift exchange.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div id="reg-err" class="mb-5 hidden rounded-xl border border-crimson-600/30 bg-crimson-100 px-4 py-3 text-sm font-medium text-crimson-700"></div>
+        <div id="reg-info" class="mb-5 hidden rounded-xl border border-forest-700/25 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-900"></div>
+
+        <!-- Step 1: 5-Field Registration Form -->
+        <form id="form-register" class="space-y-4">
+          <div>
+            <label for="reg-full-name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Full Name *</label>
+            <input id="reg-full-name" name="fullName" type="text" autocomplete="name" required placeholder="Your full name" class="input-field" />
+          </div>
+
+          <div>
+            <label for="reg-email" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Email *</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="input-field" />
+          </div>
+
+          <div>
+            <label for="reg-phone" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Phone Number *</label>
+            <input id="reg-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+91 98450 00000" class="input-field" />
+          </div>
+
+          <div>
+            <label for="reg-password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Password * (min 8 chars)</label>
+            <div class="relative">
+              <input id="reg-password" name="newPassword" type="password" autocomplete="new-password" required minlength="8" class="input-field pr-14" />
+              <button type="button" id="toggle-reg-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-forest-800 hover:underline">Show</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-confirm-password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Confirm Password *</label>
+            <input id="reg-confirm-password" name="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" class="input-field" />
+          </div>
+
+          <button type="submit" id="btn-register-submit" class="btn-primary w-full py-3">
+            Create Account & Send Verification Code
+          </button>
+
+          <p class="text-center text-xs text-forest-900/70">
+            Already registered? <a href="/login" class="font-semibold text-forest-800 underline">Log in here</a>
+          </p>
+        </form>
+
+        <!-- Step 2: 6-Digit Email Verification -->
+        <form id="form-verify" class="hidden space-y-4">
+          <div id="verify-preview-box" class="hidden rounded-xl border border-gold-400 bg-gold-100 p-4 text-sm text-forest-950">
+            <strong>Local Email Preview Mode:</strong> Your verification code is
+            <span id="verify-preview-code" class="rounded bg-white px-2 py-0.5 font-mono font-bold text-forest-900"></span>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">6-Digit Verification Code</label>
+            <input id="reg-otp-code" required placeholder="Enter 6-digit code" class="input-field text-center font-mono text-lg tracking-[0.3em]" />
+          </div>
+
+          <button type="submit" id="btn-verify-submit" class="btn-primary w-full py-3">
+            Verify Email & Enter Portal
+          </button>
+
+          <div class="flex items-center justify-between text-xs text-forest-900/75">
+            <button type="button" id="btn-resend-otp" class="font-semibold text-forest-800 hover:underline">Resend Verification Code</button>
+            <button type="button" id="btn-back-edit" class="hover:underline">Edit Registration Details</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  {% include "partials/footer.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const formReg = document.getElementById("form-register");
+  const formVer = document.getElementById("form-verify");
+  const errBox = document.getElementById("reg-err");
+  const infoBox = document.getElementById("reg-info");
+  const pwInput = document.getElementById("reg-password");
+  const cpwInput = document.getElementById("reg-confirm-password");
+  const toggleBtn = document.getElementById("toggle-reg-pw");
+  let registeredEmail = "";
+
+  toggleBtn?.addEventListener("click", () => {
+    const show = pwInput.type === "password";
+    pwInput.type = show ? "text" : "password";
+    cpwInput.type = show ? "text" : "password";
+    toggleBtn.textContent = show ? "Hide" : "Show";
+  });
+
+  function setMsg(el, text) {
+    if (!text) { el.classList.add("hidden"); return; }
+    el.textContent = text;
+    el.classList.remove("hidden");
+  }
+
+  formReg?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setMsg(errBox, "");
+    setMsg(infoBox, "");
+    const btn = document.getElementById("btn-register-submit");
+    btn.disabled = true;
+    try {
+      const payload = {
+        fullName: document.getElementById("reg-full-name").value,
+        email: document.getElementById("reg-email").value,
+        phone: document.getElementById("reg-phone").value,
+        password: pwInput.value,
+        confirmPassword: cpwInput.value,
+      };
+      const res = await window.kgsApiFetch("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMsg(errBox, data.error || "Registration failed.");
+        return;
+      }
+      registeredEmail = data.email;
+      setMsg(infoBox, data.message);
+      if (data.previewCode) {
+        document.getElementById("verify-preview-code").textContent = data.previewCode;
+        document.getElementById("verify-preview-box").classList.remove("hidden");
+      }
+      document.getElementById("reg-heading").textContent = "Verify Your Email Address";
+      document.getElementById("reg-subheading").textContent = `Enter the 6-digit verification code sent to ${registeredEmail}.`;
+      formReg.classList.add("hidden");
+      formVer.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  formVer?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setMsg(errBox, "");
+    const res = await window.kgsApiFetch("/api/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({
+        email: registeredEmail,
+        code: document.getElementById("reg-otp-code").value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMsg(errBox, data.error || "Verification failed.");
+      return;
+    }
+    window.location.href = "/dashboard";
+  });
+
+  document.getElementById("btn-resend-otp")?.addEventListener("click", async () => {
+    setMsg(errBox, "");
+    const res = await window.kgsApiFetch("/api/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email: registeredEmail }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setMsg(errBox, data.error || "Could not resend code.");
+    setMsg(infoBox, data.message);
+    if (data.previewCode) {
+      document.getElementById("verify-preview-code").textContent = data.previewCode;
+      document.getElementById("verify-preview-box").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btn-back-edit")?.addEventListener("click", () => {
+    formVer.classList.add("hidden");
+    formReg.classList.remove("hidden");
+    document.getElementById("reg-heading").textContent = "Create Your Account";
+  });
+</script>
+{% endblock %}

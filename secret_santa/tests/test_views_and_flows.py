@@ -1,0 +1,134 @@
+import json
+from datetime import timedelta
+from django.core.management import call_command
+from django.test import Client, TestCase
+from django.utils import timezone
+from secret_santa.models import Event
+
+
+class EndToEndFlowTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_data")
+
+    def test_public_pages_and_auth_guards(self):
+        c = Client()
+        self.assertEqual(c.get("/").status_code, 200)
+        self.assertEqual(c.get("/register").status_code, 200)
+        self.assertEqual(c.get("/login").status_code, 200)
+        self.assertEqual(c.get("/forgot-password").status_code, 200)
+        self.assertEqual(c.get("/admin/login").status_code, 200)
+        self.assertEqual(c.get("/api/employee/secret-santa").status_code, 401)
+        self.assertEqual(c.get("/api/admin/dashboard").status_code, 401)
+
+    def test_five_field_registration_and_otp_verify(self):
+        c = Client()
+        res = c.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Kuldeep Sharma",
+                    "email": "kuldeep@gmail.com",
+                    "phone": "+9198217464429",
+                    "password": "Password123!",
+                    "confirmPassword": "Password123!",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 201)
+        body = res.json()
+        self.assertTrue(body["previewCode"])
+
+        ver = c.post(
+            "/api/auth/verify-email",
+            data=json.dumps({"email": "kuldeep@gmail.com", "code": body["previewCode"]}),
+            content_type="application/json",
+        )
+        self.assertEqual(ver.status_code, 200)
+        self.assertEqual(c.get("/dashboard").status_code, 200)
+
+    def test_admin_assign_activate_spin_and_spin_again_no_repeat(self):
+        adm = Client()
+        login_res = adm.post(
+            "/api/admin/login",
+            data=json.dumps(
+                {"email": "admin@kaizentrix.com", "password": "Admin@KGS2026!"}
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+
+        event = Event.objects.get(event_year=2026)
+
+        # Auto-assign Secret Partners (one-click)
+        gen_res = adm.post(
+            f"/api/admin/events/{event.id}/generate",
+            data=json.dumps({"autoClose": True}),
+            content_type="application/json",
+        )
+        self.assertEqual(gen_res.status_code, 200)
+
+        # Activate Spinner Now (auto-finalizes draft draw)
+        act_res = adm.patch(
+            f"/api/admin/events/{event.id}",
+            data=json.dumps({"spinnerMode": "ACTIVE_NOW"}),
+            content_type="application/json",
+        )
+        self.assertEqual(act_res.status_code, 200)
+        self.assertEqual(act_res.json()["event"]["status"], "FINALIZED")
+
+        # Employee logs in and checks spinner (own name excluded, recipient hidden)
+        emp = Client()
+        emp.post(
+            "/api/auth/login",
+            data=json.dumps(
+                {"email": "aarav.menon@kaizentrix.com", "password": "Santa@2026!"}
+            ),
+            content_type="application/json",
+        )
+        ss_get = emp.get("/api/employee/secret-santa").json()
+        self.assertTrue(ss_get["spinner"]["unlocked"])
+        self.assertNotIn("Aarav Menon", ss_get["wheelNames"])
+        self.assertNotIn("recipient", ss_get)
+
+        # Employee spins once
+        spin1 = emp.post("/api/employee/secret-santa").json()
+        self.assertTrue(spin1["ok"])
+        self.assertFalse(spin1["alreadySpun"])
+        first_partner = spin1["targetName"]
+        self.assertNotEqual(first_partner, "Aarav Menon")
+
+        # Repeat spin returns the exact same partner (no repeat spin)
+        spin2 = emp.post("/api/employee/secret-santa").json()
+        self.assertTrue(spin2["alreadySpun"])
+        self.assertEqual(spin2["targetName"], first_partner)
+
+        # Admin clicks Spin Again -> assigns new non-repeating partners and resets spins
+        respin = adm.post(f"/api/admin/events/{event.id}/reset-spins")
+        self.assertEqual(respin.status_code, 200)
+        ss_after = emp.get("/api/employee/secret-santa").json()
+        self.assertFalse(ss_after["hasSpun"])
+
+        spin_new = emp.post("/api/employee/secret-santa").json()
+        self.assertNotEqual(spin_new["targetName"], first_partner)
+
+        # Report CSV export works
+        rep = adm.get("/api/admin/reports/export")
+        self.assertEqual(rep.status_code, 200)
+        self.assertIn("Secret Partner Name", rep.content.decode("utf-8"))
+
+        # Scheduled future countdown blocks spin with 403
+        adm.post(f"/api/admin/events/{event.id}/reset-spins")
+        adm.patch(
+            f"/api/admin/events/{event.id}",
+            data=json.dumps(
+                {
+                    "spinnerMode": "SCHEDULED",
+                    "spinnerUnlockAt": (timezone.now() + timedelta(hours=5)).isoformat(),
+                }
+            ),
+            content_type="application/json",
+        )
+        blocked_spin = emp.post("/api/employee/secret-santa")
+        self.assertEqual(blocked_spin.status_code, 403)

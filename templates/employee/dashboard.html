@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Employee Portal | KGS Secret Santa 2026{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-ivory">
+  <!-- Top Portal Bar -->
+  <header class="border-b border-gold-400/30 bg-forest-950 text-ivory">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        {% include "partials/logo.html" with logo_class="h-9 w-9" %}
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">Employee Portal</div>
+          <div class="font-serif text-lg font-bold text-white">
+            {% if event %}{{ event.event_name }}{% else %}KGS Secret Santa 2026{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden text-xs text-ivory/75 sm:inline">
+          {{ employee.full_name }} ({{ employee.employee_code }})
+        </span>
+        <a href="/" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest-800">
+          ← Back to Home
+        </a>
+        <button type="button" id="btn-emp-logout" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest-800">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Welcome Banner -->
+    <section class="rounded-2xl bg-gradient-to-r from-forest-950 via-forest-900 to-forest-800 p-6 text-ivory shadow-sm sm:p-8">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div>
+          <div class="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-forest-950/60 px-3 py-1 text-xs font-semibold text-gold-300">
+            Welcome back, {{ employee.full_name }}
+          </div>
+          <h1 class="mt-3 font-serif text-3xl font-bold text-white">
+            Your Secret Santa Spin Hub
+          </h1>
+          <p class="mt-1.5 text-sm text-ivory/80">
+            {{ employee.email }} • ID: <strong class="text-white">{{ employee.employee_code }}</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <div class="rounded-xl border border-white/15 bg-forest-950/60 px-4 py-3">
+            <div class="text-[11px] uppercase tracking-wider text-gold-300">Registration</div>
+            <div class="mt-0.5 text-sm font-bold text-white">{{ participation_status }}</div>
+          </div>
+          <div class="rounded-xl border border-white/15 bg-forest-950/60 px-4 py-3">
+            <div class="text-[11px] uppercase tracking-wider text-gold-300">Event Phase</div>
+            <div class="mt-0.5 text-sm font-bold text-white">{{ status_label }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private My Secret Santa Spinner Section -->
+    <section class="overflow-hidden rounded-2xl border-2 border-gold-400/50 bg-white shadow-md">
+      <div class="flex items-center justify-between bg-forest-900 px-6 py-4 text-white">
+        <h2 class="font-serif text-xl font-bold">My Secret Santa</h2>
+        <span class="rounded-full bg-forest-950/70 px-3 py-1 text-xs font-semibold text-gold-300">
+          Confidential • Only Visible To You
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div id="secret-santa-spinner-root" data-initial-state="{{ secret_santa_json }}"></div>
+      </div>
+    </section>
+
+    {% if event %}
+    <!-- Event Details -->
+    <section class="festive-card p-6">
+      <h2 class="font-serif text-xl font-bold text-forest-950">Event Details & Instructions</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl bg-forest-50 p-4">
+          <div class="text-xs font-semibold uppercase text-forest-700">Celebration</div>
+          <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.celebration_at|date:"d M Y, g:i A" }}</div>
+        </div>
+        <div class="rounded-xl bg-forest-50 p-4">
+          <div class="text-xs font-semibold uppercase text-forest-700">Venue</div>
+          <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.venue }}</div>
+        </div>
+        <div class="rounded-xl bg-forest-50 p-4">
+          <div class="text-xs font-semibold uppercase text-forest-700">Budget Guidance</div>
+          <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.budget_guidance|default:"As announced by coordinator" }}</div>
+        </div>
+      </div>
+      {% if event.instructions %}
+      <div class="mt-4 whitespace-pre-line rounded-xl border border-forest-900/10 bg-ivory p-4 text-sm text-forest-900/80">{{ event.instructions }}</div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("btn-emp-logout")?.addEventListener("click", async () => {
+    await window.kgsApiFetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  });
+</script>
+<script src="{% static 'js/spinner_wheel.js' %}"></script>
+{% endblock %}

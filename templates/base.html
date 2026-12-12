@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <title>{% block title %}KGS Secret Santa 2026 | Kaizentrix Global Solutions{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  </head>
+  <body class="min-h-screen font-sans antialiased selection:bg-gold-300 selection:text-forest-950">
+    {% block body %}{% endblock %}
+    <script src="{% static 'js/csrf.js' %}"></script>
+    <script src="{% static 'js/santa_cursor.js' %}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
