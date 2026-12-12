@@ -9,7 +9,7 @@ from secret_santa.models import Event
 class EndToEndFlowTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_data")
+        call_command("seed_data", with_demo=True)
 
     def test_public_pages_and_auth_guards(self):
         c = Client()

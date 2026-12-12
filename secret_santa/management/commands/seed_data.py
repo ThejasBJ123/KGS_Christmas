@@ -12,13 +12,19 @@ from secret_santa.models import (
 
 
 class Command(BaseCommand):
-    help = "Seeds the KGS Secret Santa 2026 admin, event, and sample employees."
+    help = "Seeds the KGS Secret Santa 2026 admin and event (pass --with-demo for sample employees)."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--with-demo",
+            action="store_true",
+            help="Also seed sample demo employees and wishlists for testing.",
+        )
 
     def handle(self, *args, **options):
         self.stdout.write("Seeding KGS Secret Santa 2026 Django database...")
 
         admin_hash = hash_secret("Admin@KGS2026!")
-        emp_hash = hash_secret("Santa@2026!")
 
         admin, _ = AdminAccount.objects.get_or_create(
             email="admin@kaizentrix.com",
@@ -55,6 +61,15 @@ class Command(BaseCommand):
                 created_by=admin,
             )
 
+        if not options.get("with_demo"):
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Seed complete! Admin account and 2026 event ready (no demo employees added)."
+                )
+            )
+            return
+
+        emp_hash = hash_secret("Santa@2026!")
         seed_employees = [
             ("KGS001", "Aarav Menon", "aarav.menon@kaizentrix.com", "+91 98450 11001", "Engineering", "Senior Software Engineer", True, "Specialty filter coffee beans, ergonomic desk mat", "No scented candles please."),
             ("KGS002", "Diya Nair", "diya.nair@kaizentrix.com", "+91 98450 11002", "Product & Design", "Lead Product Designer", True, "Dot-grid notebook, ceramic mug, indoor succulent", "Love warm earthy tones!"),
