@@ -1,0 +1,26 @@
+databases:
+  - name: kgs-santa-db
+    plan: free
+    databaseName: kgs_santa
+    user: kgs_santa
+
+services:
+  - type: web
+    name: kgs-secret-santa
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate && python manage.py seed_data
+    startCommand: gunicorn kgs_santa.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kgs-santa-db
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: "2"
