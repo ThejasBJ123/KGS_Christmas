@@ -166,10 +166,8 @@ def api_register(request):
             status=403,
         )
 
-    code = generate_numeric_otp(6)
+    now = timezone.now()
     pwd_hash = hash_secret(password)
-    code_hash = hash_secret(code)
-    expires_at = timezone.now() + timedelta(minutes=30)
 
     with transaction.atomic():
         if existing:
@@ -179,8 +177,9 @@ def api_register(request):
             existing.is_approved = True
             existing.is_active = True
             existing.is_registered = True
-            existing.verification_code_hash = code_hash
-            existing.verification_expires_at = expires_at
+            existing.email_verified_at = existing.email_verified_at or now
+            existing.verification_code_hash = None
+            existing.verification_expires_at = None
             existing.save()
             emp = existing
         else:
@@ -195,43 +194,25 @@ def api_register(request):
                 is_approved=True,
                 is_active=True,
                 is_registered=True,
-                verification_code_hash=code_hash,
-                verification_expires_at=expires_at,
+                email_verified_at=now,
             )
 
         EventParticipant.objects.update_or_create(
             event=current_event,
             employee=emp,
-            defaults={"participation_status": "REGISTERED"},
+            defaults={"participation_status": "CONFIRMED"},
         )
 
-    mail_content = build_verification_email(full_name, code)
-    mail_result = send_app_email(
-        email, mail_content["subject"], mail_content["text"], mail_content["html"]
+    set_session_user(request, emp.id, "EMPLOYEE", emp.email, emp.full_name)
+    return JsonResponse(
+        {
+            "ok": True,
+            "requiresVerification": False,
+            "email": email,
+            "message": "Registration complete! Welcome to KGS Secret Santa 2026.",
+        },
+        status=201,
     )
-
-    EmailLog.objects.create(
-        event=current_event,
-        employee=emp,
-        recipient_email=email,
-        email_type="VERIFICATION",
-        subject=mail_content["subject"],
-        body_preview=mail_content["text"],
-        delivery_status="SENT" if mail_result["ok"] else "FAILED",
-        provider_message_id=mail_result["message_id"],
-        sent_at=timezone.now() if mail_result["ok"] else None,
-        error_message=mail_result["error"],
-    )
-
-    resp = {
-        "ok": True,
-        "requiresVerification": True,
-        "email": email,
-        "message": "Registration saved! Enter the 6-digit verification code sent to your email.",
-    }
-    if mail_result["mode"] == "preview":
-        resp["previewCode"] = code
-    return JsonResponse(resp, status=201)
 
 
 @require_POST
@@ -388,14 +369,24 @@ def api_login(request):
         return JsonResponse({"error": "Invalid company email or password."}, status=401)
 
     if not emp.email_verified_at:
-        return JsonResponse(
-            {
-                "error": "Please verify your email address before signing in.",
-                "requiresVerification": True,
-                "email": emp.email,
-            },
-            status=403,
+        emp.email_verified_at = timezone.now()
+        emp.verification_code_hash = None
+        emp.verification_expires_at = None
+        emp.save(
+            update_fields=[
+                "email_verified_at",
+                "verification_code_hash",
+                "verification_expires_at",
+                "updated_at",
+            ]
         )
+        current_event = get_current_event()
+        if current_event:
+            EventParticipant.objects.update_or_create(
+                event=current_event,
+                employee=emp,
+                defaults={"participation_status": "CONFIRMED"},
+            )
 
     set_session_user(request, emp.id, "EMPLOYEE", emp.email, emp.full_name)
     return JsonResponse(

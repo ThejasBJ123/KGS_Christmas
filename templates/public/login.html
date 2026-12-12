@@ -45,21 +45,6 @@
             New to this year’s Secret Santa? <a href="/register" class="font-semibold text-forest-800 underline">Register here</a>
           </p>
         </form>
-
-        <form id="form-login-verify" class="hidden space-y-4">
-          <div id="login-preview-box" class="hidden rounded-xl border border-gold-400 bg-gold-100 p-3 text-xs text-forest-950">
-            Local preview verification code: <strong id="login-preview-code" class="font-mono"></strong>
-          </div>
-          <div>
-            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">6-Digit Verification Code</label>
-            <input id="login-otp" required placeholder="6-digit code" class="input-field text-center font-mono text-lg tracking-widest" />
-          </div>
-          <button type="submit" class="btn-primary w-full">Verify & Sign In</button>
-          <div class="flex justify-between text-xs">
-            <button type="button" id="btn-login-resend" class="font-semibold text-forest-800 underline">Resend Code</button>
-            <button type="button" id="btn-login-back" class="text-forest-900/70 hover:underline">Back to Login</button>
-          </div>
-        </form>
       </div>
     </div>
   </main>
@@ -71,7 +56,6 @@
 {% block scripts %}
 <script>
   const fLogin = document.getElementById("form-login");
-  const fVerify = document.getElementById("form-login-verify");
   const errEl = document.getElementById("login-err");
   const infoEl = document.getElementById("login-info");
   const emailEl = document.getElementById("login-email");
@@ -95,47 +79,9 @@
     if (!res.ok) {
       errEl.textContent = data.error || "Login failed.";
       errEl.classList.remove("hidden");
-      if (data.requiresVerification) {
-        fLogin.classList.add("hidden");
-        fVerify.classList.remove("hidden");
-      }
       return;
     }
     window.location.href = "/dashboard";
-  });
-
-  fVerify?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const res = await window.kgsApiFetch("/api/auth/verify-email", {
-      method: "POST",
-      body: JSON.stringify({ email: emailEl.value, code: document.getElementById("login-otp").value }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      errEl.textContent = data.error || "Invalid verification code.";
-      errEl.classList.remove("hidden");
-      return;
-    }
-    window.location.href = "/dashboard";
-  });
-
-  document.getElementById("btn-login-resend")?.addEventListener("click", async () => {
-    const res = await window.kgsApiFetch("/api/auth/resend-verification", {
-      method: "POST",
-      body: JSON.stringify({ email: emailEl.value }),
-    });
-    const data = await res.json();
-    infoEl.textContent = data.message || "Verification code sent.";
-    infoEl.classList.remove("hidden");
-    if (data.previewCode) {
-      document.getElementById("login-preview-code").textContent = data.previewCode;
-      document.getElementById("login-preview-box").classList.remove("hidden");
-    }
-  });
-
-  document.getElementById("btn-login-back")?.addEventListener("click", () => {
-    fVerify.classList.add("hidden");
-    fLogin.classList.remove("hidden");
   });
 </script>
 {% endblock %}

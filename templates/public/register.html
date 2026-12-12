@@ -60,34 +60,12 @@
           </div>
 
           <button type="submit" id="btn-register-submit" class="btn-primary w-full py-3">
-            Create Account & Send Verification Code
+            Create Account
           </button>
 
           <p class="text-center text-xs text-forest-900/70">
             Already registered? <a href="/login" class="font-semibold text-forest-800 underline">Log in here</a>
           </p>
-        </form>
-
-        <!-- Step 2: 6-Digit Email Verification -->
-        <form id="form-verify" class="hidden space-y-4">
-          <div id="verify-preview-box" class="hidden rounded-xl border border-gold-400 bg-gold-100 p-4 text-sm text-forest-950">
-            <strong>Local Email Preview Mode:</strong> Your verification code is
-            <span id="verify-preview-code" class="rounded bg-white px-2 py-0.5 font-mono font-bold text-forest-900"></span>
-          </div>
-
-          <div>
-            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">6-Digit Verification Code</label>
-            <input id="reg-otp-code" required placeholder="Enter 6-digit code" class="input-field text-center font-mono text-lg tracking-[0.3em]" />
-          </div>
-
-          <button type="submit" id="btn-verify-submit" class="btn-primary w-full py-3">
-            Verify Email & Enter Portal
-          </button>
-
-          <div class="flex items-center justify-between text-xs text-forest-900/75">
-            <button type="button" id="btn-resend-otp" class="font-semibold text-forest-800 hover:underline">Resend Verification Code</button>
-            <button type="button" id="btn-back-edit" class="hover:underline">Edit Registration Details</button>
-          </div>
         </form>
       </div>
     </div>
@@ -100,13 +78,11 @@
 {% block scripts %}
 <script>
   const formReg = document.getElementById("form-register");
-  const formVer = document.getElementById("form-verify");
   const errBox = document.getElementById("reg-err");
   const infoBox = document.getElementById("reg-info");
   const pwInput = document.getElementById("reg-password");
   const cpwInput = document.getElementById("reg-confirm-password");
   const toggleBtn = document.getElementById("toggle-reg-pw");
-  let registeredEmail = "";
 
   toggleBtn?.addEventListener("click", () => {
     const show = pwInput.type === "password";
@@ -144,58 +120,10 @@
         setMsg(errBox, data.error || "Registration failed.");
         return;
       }
-      registeredEmail = data.email;
-      setMsg(infoBox, data.message);
-      if (data.previewCode) {
-        document.getElementById("verify-preview-code").textContent = data.previewCode;
-        document.getElementById("verify-preview-box").classList.remove("hidden");
-      }
-      document.getElementById("reg-heading").textContent = "Verify Your Email Address";
-      document.getElementById("reg-subheading").textContent = `Enter the 6-digit verification code sent to ${registeredEmail}.`;
-      formReg.classList.add("hidden");
-      formVer.classList.remove("hidden");
+      window.location.href = "/dashboard";
     } finally {
       btn.disabled = false;
     }
-  });
-
-  formVer?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    setMsg(errBox, "");
-    const res = await window.kgsApiFetch("/api/auth/verify-email", {
-      method: "POST",
-      body: JSON.stringify({
-        email: registeredEmail,
-        code: document.getElementById("reg-otp-code").value,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMsg(errBox, data.error || "Verification failed.");
-      return;
-    }
-    window.location.href = "/dashboard";
-  });
-
-  document.getElementById("btn-resend-otp")?.addEventListener("click", async () => {
-    setMsg(errBox, "");
-    const res = await window.kgsApiFetch("/api/auth/resend-verification", {
-      method: "POST",
-      body: JSON.stringify({ email: registeredEmail }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setMsg(errBox, data.error || "Could not resend code.");
-    setMsg(infoBox, data.message);
-    if (data.previewCode) {
-      document.getElementById("verify-preview-code").textContent = data.previewCode;
-      document.getElementById("verify-preview-box").classList.remove("hidden");
-    }
-  });
-
-  document.getElementById("btn-back-edit")?.addEventListener("click", () => {
-    formVer.classList.add("hidden");
-    formReg.classList.remove("hidden");
-    document.getElementById("reg-heading").textContent = "Create Your Account";
   });
 </script>
 {% endblock %}

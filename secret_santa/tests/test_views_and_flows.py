@@ -21,7 +21,7 @@ class EndToEndFlowTests(TestCase):
         self.assertEqual(c.get("/api/employee/secret-santa").status_code, 401)
         self.assertEqual(c.get("/api/admin/dashboard").status_code, 401)
 
-    def test_five_field_registration_and_otp_verify(self):
+    def test_five_field_direct_registration_and_login(self):
         c = Client()
         res = c.post(
             "/api/auth/register",
@@ -38,14 +38,16 @@ class EndToEndFlowTests(TestCase):
         )
         self.assertEqual(res.status_code, 201)
         body = res.json()
-        self.assertTrue(body["previewCode"])
+        self.assertFalse(body["requiresVerification"])
+        self.assertEqual(c.get("/dashboard").status_code, 200)
 
-        ver = c.post(
-            "/api/auth/verify-email",
-            data=json.dumps({"email": "kuldeep@gmail.com", "code": body["previewCode"]}),
+        c.post("/api/auth/logout")
+        login_res = c.post(
+            "/api/auth/login",
+            data=json.dumps({"email": "kuldeep@gmail.com", "password": "Password123!"}),
             content_type="application/json",
         )
-        self.assertEqual(ver.status_code, 200)
+        self.assertEqual(login_res.status_code, 200)
         self.assertEqual(c.get("/dashboard").status_code, 200)
 
     def test_admin_assign_activate_spin_and_spin_again_no_repeat(self):
