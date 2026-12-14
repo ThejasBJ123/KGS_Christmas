@@ -113,21 +113,27 @@
     const sliceDeg = 360 / count;
     const labelFontSize = count > 14 ? 8.5 : count > 10 ? 10 : 11.5;
 
-    const wedgesSvg = wheelNames
-      .map((name, idx) => {
-        const startDeg = idx * sliceDeg;
-        const endDeg = (idx + 1) * sliceDeg;
-        const midDeg = startDeg + sliceDeg / 2;
-        const palette = SLICE_COLORS[idx % SLICE_COLORS.length];
-        return `
+    const wedgesSvg =
+      count === 1
+        ? `<g>
+            <circle cx="180" cy="180" r="178" fill="${SLICE_COLORS[0].bg}" stroke="#E8C868" stroke-width="2" />
+            <text x="180" y="96" fill="${SLICE_COLORS[0].text}" font-size="14" font-weight="700" text-anchor="middle">${esc(truncateLabel(wheelNames[0], 18))}</text>
+          </g>`
+        : wheelNames
+            .map((name, idx) => {
+              const startDeg = idx * sliceDeg;
+              const endDeg = (idx + 1) * sliceDeg;
+              const midDeg = startDeg + sliceDeg / 2;
+              const palette = SLICE_COLORS[idx % SLICE_COLORS.length];
+              return `
           <g>
             <path d="${describeWedge(180, 180, 178, startDeg, endDeg)}" fill="${palette.bg}" stroke="#E8C868" stroke-width="1.5" />
             <g transform="translate(180, 180) rotate(${midDeg - 90})">
               <text x="112" y="4" fill="${palette.text}" font-size="${labelFontSize}" font-weight="700" text-anchor="middle">${esc(truncateLabel(name, count > 12 ? 12 : 15))}</text>
             </g>
           </g>`;
-      })
-      .join("");
+            })
+            .join("");
 
     let overlayHtml = "";
     if (!state.spinner?.unlocked) {
@@ -208,6 +214,8 @@
               errBox.classList.remove("hidden");
             }
             spinning = false;
+            spinBtn.disabled = false;
+            spinBtn.textContent = "SPIN THE WHEEL";
             await refreshState();
             return;
           }

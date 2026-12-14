@@ -35,6 +35,20 @@
       .replaceAll('"', "&quot;");
   }
 
+  async function withBusy(btn, fn) {
+    if (!btn) return fn();
+    if (btn.disabled) return;
+    const prevText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Working...";
+    try {
+      return await fn();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevText;
+    }
+  }
+
   function toDatetimeLocalValue(iso) {
     const d = new Date(iso);
     const pad = (n) => String(n).padStart(2, "0");
@@ -509,29 +523,33 @@
     window.location.href = "/admin/login";
   });
 
-  document.getElementById("btn-auto-assign")?.addEventListener("click", async () => {
-    if (!currentEvent) return;
-    const res = await window.kgsApiFetch(
-      `/api/admin/events/${currentEvent.id}/generate`,
-      { method: "POST", body: JSON.stringify({ autoClose: true }) }
-    );
-    const data = await res.json();
-    if (!res.ok) return showBanner("err", data.error || "Auto-assign failed.");
-    showBanner("ok", data.message);
-    await refreshAll();
-  });
+  document.getElementById("btn-auto-assign")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!currentEvent) return;
+      const res = await window.kgsApiFetch(
+        `/api/admin/events/${currentEvent.id}/generate`,
+        { method: "POST", body: JSON.stringify({ autoClose: true }) }
+      );
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Auto-assign failed.");
+      showBanner("ok", data.message);
+      await refreshAll();
+    })
+  );
 
-  document.getElementById("btn-spin-again")?.addEventListener("click", async () => {
-    if (!currentEvent) return;
-    const res = await window.kgsApiFetch(
-      `/api/admin/events/${currentEvent.id}/reset-spins`,
-      { method: "POST", body: JSON.stringify({}) }
-    );
-    const data = await res.json();
-    if (!res.ok) return showBanner("err", data.error || "Spin Again failed.");
-    showBanner("ok", data.message);
-    await refreshAll();
-  });
+  document.getElementById("btn-spin-again")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!currentEvent) return;
+      const res = await window.kgsApiFetch(
+        `/api/admin/events/${currentEvent.id}/reset-spins`,
+        { method: "POST", body: JSON.stringify({}) }
+      );
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Spin Again failed.");
+      showBanner("ok", data.message);
+      await refreshAll();
+    })
+  );
 
   async function updateSpinnerMode(mode, unlockOverride) {
     if (!currentEvent) return;
@@ -729,6 +747,22 @@
   document.getElementById("btn-cancel-edit-emp")?.addEventListener("click", () => {
     document.getElementById("modal-edit-emp")?.classList.add("hidden");
   });
+  document.getElementById("btn-delete-emp")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!editingEmp) return;
+      if (!window.confirm(`Delete employee ${editingEmp.fullName} (${editingEmp.employeeCode})?`)) {
+        return;
+      }
+      const res = await window.kgsApiFetch(`/api/admin/employees/${editingEmp.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Delete failed.");
+      document.getElementById("modal-edit-emp")?.classList.add("hidden");
+      showBanner("ok", data.message || "Employee deleted.");
+      await refreshAll();
+    })
+  );
   document.getElementById("form-edit-emp")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!editingEmp) return;

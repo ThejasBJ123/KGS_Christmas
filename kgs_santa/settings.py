@@ -86,11 +86,17 @@ _database_url = os.environ.get("DATABASE_URL", "").strip()
 if _database_url.startswith(("postgres://", "postgresql://")):
     import dj_database_url
 
+    # Render internal DB URLs (no .render.com host) communicate over private network without TLS,
+    # whereas external Render DB URLs (*.render.com) require SSL.
+    _ssl_require = (
+        os.environ.get("DB_SSL_REQUIRE", "").lower() == "true"
+        or ".render.com" in _database_url
+    )
     DATABASES = {
         "default": dj_database_url.parse(
             _database_url,
             conn_max_age=600,
-            ssl_require=not DEBUG,
+            ssl_require=_ssl_require,
         )
     }
 else:

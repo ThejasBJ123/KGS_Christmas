@@ -300,7 +300,7 @@ def api_admin_employees(request):
     return JsonResponse({"ok": True, "employee": {"id": emp.id}}, status=201)
 
 
-@require_http_methods(["PATCH"])
+@require_http_methods(["PATCH", "DELETE"])
 def api_admin_employee_detail(request, emp_id: int):
     admin = get_authenticated_admin(request)
     if not admin:
@@ -310,11 +310,28 @@ def api_admin_employee_detail(request, emp_id: int):
     if not emp:
         return JsonResponse({"error": "Employee not found."}, status=404)
 
+    current_event = get_current_event()
+
+    if request.method == "DELETE":
+        if current_event and current_event.status in ("FINALIZED", "COMPLETED"):
+            has_pair = Assignment.objects.filter(
+                event=current_event,
+                assignment_version=current_event.active_assignment_version,
+            ).filter(Q(giver=emp) | Q(recipient=emp)).exists()
+            if has_pair:
+                return JsonResponse(
+                    {
+                        "error": "Cannot delete an employee who is part of a finalized draw. Reassign or run Spin Again after removing them from the event."
+                    },
+                    status=400,
+                )
+        emp.delete()
+        return JsonResponse({"ok": True, "message": "Employee deleted."})
+
     data = _parse_json(request)
     if data is None:
         return JsonResponse({"error": "Invalid JSON payload."}, status=400)
 
-    current_event = get_current_event()
     part_status = data.get("participationStatus")
     if (
         (part_status == "WITHDRAWN" or data.get("isActive") is False)
