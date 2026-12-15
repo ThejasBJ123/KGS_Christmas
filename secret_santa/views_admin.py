@@ -175,9 +175,11 @@ def api_admin_employees(request):
                 Q(full_name__icontains=q)
                 | Q(employee_code__icontains=q)
                 | Q(email__icontains=q)
+                | Q(phone__icontains=q)
+                | Q(batch__icontains=q)
             )
         if department and department != "ALL":
-            qs = qs.filter(department=department)
+            qs = qs.filter(Q(department=department) | Q(batch=department))
         if status_filter == "registered":
             qs = qs.filter(is_registered=True, email_verified_at__isnull=False)
         elif status_filter == "pending":
@@ -234,6 +236,8 @@ def api_admin_employees(request):
                         "id": pair.recipient.id,
                         "employeeCode": pair.recipient.employee_code,
                         "fullName": pair.recipient.full_name,
+                        "batch": pair.recipient.batch or pair.recipient.department,
+                        "gender": pair.recipient.gender,
                         "department": pair.recipient.department,
                         "isFinalized": pair.is_finalized,
                         "revealedAt": pair.revealed_at.isoformat()
@@ -369,6 +373,16 @@ def api_admin_employee_detail(request, emp_id: int):
         emp.full_name = str(data["fullName"]).strip()
     if "email" in data:
         raw_em = str(data["email"] or "").strip().lower()
+        if raw_em:
+            try:
+                validate_email(raw_em)
+            except ValidationError:
+                return JsonResponse({"error": "Please enter a valid email address."}, status=400)
+            if Employee.objects.filter(email__iexact=raw_em).exclude(id=emp.id).exists():
+                return JsonResponse(
+                    {"error": "Another employee already uses this email address."},
+                    status=409,
+                )
         emp.email = raw_em if raw_em else None
     if "phone" in data:
         emp.phone = str(data["phone"]).strip()
@@ -456,6 +470,8 @@ def api_admin_employees_import(request):
             full_name=row["full_name"],
             email=row["email"],
             phone=row["phone"],
+            batch=row.get("batch", row["department"]),
+            gender=row.get("gender", ""),
             department=row["department"],
             designation=row["designation"],
             is_approved=True,
@@ -491,6 +507,8 @@ def api_admin_employees_export(request):
         "Full Name",
         "Company Email",
         "Phone",
+        "Batch",
+        "Gender",
         "Department",
         "Designation",
         "Approved",
@@ -508,8 +526,10 @@ def api_admin_employees_export(request):
             [
                 emp.employee_code,
                 emp.full_name,
-                emp.email,
+                emp.email or "",
                 emp.phone,
+                emp.batch or emp.department,
+                emp.gender or "",
                 emp.department,
                 emp.designation,
                 "Yes" if emp.is_approved else "No",
@@ -977,7 +997,9 @@ def api_admin_event_assignments(request, event_id: int):
                     "id": p.employee.id,
                     "employeeCode": p.employee.employee_code,
                     "fullName": p.employee.full_name,
-                    "email": p.employee.email,
+                    "email": p.employee.email or "",
+                    "batch": p.employee.batch or p.employee.department,
+                    "gender": p.employee.gender,
                     "department": p.employee.department,
                     "drawNumber": p.draw_number,
                 }
@@ -995,14 +1017,18 @@ def api_admin_event_assignments(request, event_id: int):
                         "id": a.giver.id,
                         "employeeCode": a.giver.employee_code,
                         "fullName": a.giver.full_name,
-                        "email": a.giver.email,
+                        "email": a.giver.email or "",
+                        "batch": a.giver.batch or a.giver.department,
+                        "gender": a.giver.gender,
                         "department": a.giver.department,
                     },
                     "recipient": {
                         "id": a.recipient.id,
                         "employeeCode": a.recipient.employee_code,
                         "fullName": a.recipient.full_name,
-                        "email": a.recipient.email,
+                        "email": a.recipient.email or "",
+                        "batch": a.recipient.batch or a.recipient.department,
+                        "gender": a.recipient.gender,
                         "department": a.recipient.department,
                     },
                 }

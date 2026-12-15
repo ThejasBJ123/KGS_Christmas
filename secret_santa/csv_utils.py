@@ -45,6 +45,8 @@ def parse_employee_csv(csv_text: str) -> Tuple[List[dict], List[str]]:
     name_idx = find_col({"fullname", "name", "employeename"})
     email_idx = find_col({"email", "companyemail"})
     phone_idx = find_col({"phone", "phonenumber", "mobile"})
+    batch_idx = find_col({"batch", "team", "group"})
+    gender_idx = find_col({"gender", "sex"})
     dept_idx = find_col({"department", "dept"})
     desig_idx = find_col({"designation", "role", "title"})
 
@@ -63,12 +65,20 @@ def parse_employee_csv(csv_text: str) -> Tuple[List[dict], List[str]]:
         phone = (
             (cols[phone_idx] if phone_idx != -1 and phone_idx < len(cols) else "").strip()
         )
+        batch = (
+            (cols[batch_idx] if batch_idx != -1 and batch_idx < len(cols) else "").strip()
+        )
+        gender = (
+            (cols[gender_idx] if gender_idx != -1 and gender_idx < len(cols) else "").strip().title()
+        )
         dept = (
             (cols[dept_idx] if dept_idx != -1 and dept_idx < len(cols) else "").strip()
+            or batch
             or "General"
         )
         desig = (
             (cols[desig_idx] if desig_idx != -1 and desig_idx < len(cols) else "").strip()
+            or batch
             or "Employee"
         )
 
@@ -84,6 +94,8 @@ def parse_employee_csv(csv_text: str) -> Tuple[List[dict], List[str]]:
                 "full_name": full_name,
                 "email": email,
                 "phone": phone,
+                "batch": batch or dept,
+                "gender": gender,
                 "department": dept,
                 "designation": desig,
             }

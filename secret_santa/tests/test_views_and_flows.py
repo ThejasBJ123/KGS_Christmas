@@ -213,3 +213,160 @@ class EndToEndFlowTests(TestCase):
         event.refresh_from_db()
         self.assertEqual(event.status, "REGISTRATION_OPEN")
         self.assertEqual(event.active_assignment_version, 0)
+
+    def test_complete_application_end_to_end(self):
+        c = Client(enforce_csrf_checks=True)
+        # Fetch CSRF token from home page & test current event API
+        home_res = c.get("/")
+        self.assertEqual(home_res.status_code, 200)
+        self.assertEqual(c.get("/api/events/current").status_code, 200)
+        csrf = c.cookies["csrftoken"].value
+
+        # Register 2 new employees via full form payload (Name, Email, Phone, Batch, Gender, 4-digit PIN)
+        reg1 = c.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Thejas Bj",
+                    "email": "thejas@example.com",
+                    "phone": "+91 82174 64429",
+                    "batch": "Intern Batch 1",
+                    "gender": "Male",
+                    "password": "1234",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(reg1.status_code, 201)
+
+        # Wishlist & profile endpoints work for registered employee
+        wish = c.put(
+            "/api/employee/wishlist",
+            data=json.dumps({"giftPreferences": "Coffee beans", "notes": "No nuts"}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
+        )
+        self.assertEqual(wish.status_code, 200)
+        self.assertEqual(c.get("/api/employee/wishlist").json()["wishlist"]["giftPreferences"], "Coffee beans")
+
+        # Forgot + Reset 4-digit PIN flow
+        fp = c.post(
+            "/api/auth/forgot-password",
+            data=json.dumps({"email": "thejas@example.com"}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
+        )
+        self.assertEqual(fp.status_code, 200)
+        code = fp.json().get("previewCode")
+        self.assertTrue(code)
+        rp = c.post(
+            "/api/auth/reset-password",
+            data=json.dumps(
+                {
+                    "email": "thejas@example.com",
+                    "code": code,
+                    "newPassword": "4567",
+                    "confirmPassword": "4567",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
+        )
+        self.assertEqual(rp.status_code, 200)
+
+        # Log out and sign back in with 10-digit phone + new 4-digit PIN
+        c.post("/api/auth/logout", HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value)
+        login_new = c.post(
+            "/api/auth/login",
+            data=json.dumps({"identifier": "8217464429", "password": "4567"}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
+        )
+        self.assertEqual(login_new.status_code, 200)
+
+        # Register 2nd employee
+        c2 = Client()
+        c2.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Ananya Rao",
+                    "email": "ananya@example.com",
+                    "phone": "9988776655",
+                    "batch": "Developer Team",
+                    "gender": "Female",
+                    "password": "2468",
+                }
+            ),
+            content_type="application/json",
+        )
+
+        # Admin portal endpoints: login, search by phone/batch, CSV import & export, edit duplicate guard
+        adm = Client()
+        self.assertEqual(
+            adm.post(
+                "/api/admin/login",
+                data=json.dumps({"email": "admin@kaizentrix.com", "password": "Admin@KGS2026!"}),
+                content_type="application/json",
+            ).status_code,
+            200,
+        )
+        self.assertEqual(adm.get("/admin").status_code, 200)
+        by_phone = adm.get("/api/admin/employees?q=82174").json()["employees"]
+        self.assertTrue(any(e["fullName"] == "Thejas Bj" and e["batch"] == "Intern Batch 1" and e["gender"] == "Male" for e in by_phone))
+
+        by_batch = adm.get("/api/admin/employees?department=Intern+Batch+1").json()["employees"]
+        self.assertTrue(any(e["fullName"] == "Thejas Bj" for e in by_batch))
+
+        imp = adm.post(
+            "/api/admin/employees/import",
+            data=json.dumps(
+                {
+                    "csvText": "employee_code,full_name,email,phone,batch,gender\nKGS901,Ravi Kumar,ravi@example.com,9123456780,Intern Batch 2,Male"
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(imp.status_code, 200)
+        self.assertEqual(imp.json()["imported"], 1)
+
+        # Duplicate email edit returns 409 instead of 500
+        thejas_id = next(e["id"] for e in by_phone if e["fullName"] == "Thejas Bj")
+        dup_patch = adm.patch(
+            f"/api/admin/employees/{thejas_id}",
+            data=json.dumps({"email": "ananya@example.com"}),
+            content_type="application/json",
+        )
+        self.assertEqual(dup_patch.status_code, 409)
+
+        # Generate, finalize, activate spinner, and verify Thejas sees Ananya's batch & gender on spin
+        event = Event.objects.get(event_year=2026)
+        adm.post(f"/api/admin/events/{event.id}/generate", data=json.dumps({"autoClose": True}), content_type="application/json")
+        adm.patch(f"/api/admin/events/{event.id}", data=json.dumps({"spinnerMode": "ACTIVE_NOW"}), content_type="application/json")
+
+        # Preview edit partner works
+        assigns = adm.get(f"/api/admin/events/{event.id}/assignments").json()["assignments"]
+        first_a = assigns[0]
+        alt_id = next(a["giverId"] for a in assigns if a["giverId"] != first_a["giverId"] and a["giverId"] != first_a["recipientId"])
+        prev = adm.post(
+            f"/api/admin/events/{event.id}/assignments/preview-edit",
+            data=json.dumps({"giverId": first_a["giverId"], "newRecipientId": alt_id}),
+            content_type="application/json",
+        )
+        self.assertEqual(prev.status_code, 200)
+
+        # Thejas spins and sees recipient batch & gender
+        spin_res = c.post(
+            "/api/employee/secret-santa",
+            HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
+        ).json()
+        self.assertTrue(spin_res["ok"])
+        self.assertTrue(spin_res["recipient"]["batch"])
+        self.assertIn(spin_res["recipient"]["gender"], ("Male", "Female"))
+
+        # Employees & Reports CSV export work cleanly
+        self.assertEqual(adm.get("/api/admin/employees/export").status_code, 200)
+        rep_csv = adm.get("/api/admin/reports/export").content.decode("utf-8")
+        self.assertIn("Batch / Department", rep_csv)
+        self.assertIn("Gender", rep_csv)

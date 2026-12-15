@@ -192,11 +192,11 @@
               <td class="px-4 py-3 font-mono text-xs font-bold">${row.drawNumber ?? "—"}</td>
               <td class="px-4 py-3">
                 <div class="font-semibold text-forest-950">${esc(row.giver.fullName)}</div>
-                <div class="text-xs text-forest-900/65">${esc(row.giver.employeeCode)} • ${esc(row.giver.department)}</div>
+                <div class="text-xs text-forest-900/65">${esc(row.giver.employeeCode)} • ${esc(row.giver.batch || row.giver.department)}${row.giver.gender ? ` • ${esc(row.giver.gender)}` : ""}</div>
               </td>
               <td class="px-4 py-3">
                 <div class="font-semibold text-forest-900">${esc(row.recipient.fullName)}</div>
-                <div class="text-xs text-forest-900/65">${esc(row.recipient.employeeCode)} • ${esc(row.recipient.department)}</div>
+                <div class="text-xs text-forest-900/65">${esc(row.recipient.employeeCode)} • ${esc(row.recipient.batch || row.recipient.department)}${row.recipient.gender ? ` • ${esc(row.recipient.gender)}` : ""}</div>
               </td>
               <td class="px-4 py-3 text-xs">
                 <span class="rounded-full px-2.5 py-1 font-semibold ${row.isFinalized ? "bg-forest-100 text-forest-800" : "bg-gold-100 text-gold-600"}">
