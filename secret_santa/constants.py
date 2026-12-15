@@ -39,7 +39,19 @@ HISTORY_ACTIONS = [
     "RESET_SPIN",
 ]
 
+BATCHES = [
+    "Intern Batch 1",
+    "Intern Batch 2",
+    "Intern Batch 3",
+    "Intern Batch 4",
+    "Developer Team",
+    "Company Staff",
+]
+
+GENDERS = ["Male", "Female"]
+
 DEPARTMENTS = [
+    *BATCHES,
     "Engineering",
     "Product & Design",
     "People & HR",

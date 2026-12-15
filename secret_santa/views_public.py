@@ -1,4 +1,5 @@
 import json
+import re
 import secrets
 from datetime import timedelta
 from django.core.exceptions import ValidationError
@@ -18,7 +19,7 @@ from .auth_utils import (
     set_session_user,
     verify_secret,
 )
-from .constants import EVENT_STATUS_LABELS
+from .constants import BATCHES, EVENT_STATUS_LABELS, GENDERS
 from .event_helpers import get_current_event
 from .mailer import (
     build_password_reset_email,
@@ -43,6 +44,30 @@ def _generate_unique_employee_code() -> str:
         if not Employee.objects.filter(employee_code=candidate).exists():
             return candidate
     return f"KGS{10000 + secrets.randbelow(90000)}"
+
+
+def _normalize_phone_digits(raw: str) -> str:
+    return re.sub(r"\D", "", raw or "")
+
+
+def _find_employee_by_phone(raw_phone: str):
+    cleaned = (raw_phone or "").strip()
+    if not cleaned:
+        return None
+    exact = Employee.objects.filter(phone=cleaned).first()
+    if exact:
+        return exact
+    digits = _normalize_phone_digits(cleaned)
+    if len(digits) < 7:
+        return None
+    tail = digits[-10:] if len(digits) >= 10 else digits
+    for emp in Employee.objects.exclude(phone=""):
+        emp_digits = _normalize_phone_digits(emp.phone)
+        if emp_digits == digits or (
+            len(emp_digits) >= 10 and len(digits) >= 10 and emp_digits[-10:] == tail
+        ):
+            return emp
+    return None
 
 
 @ensure_csrf_cookie
@@ -104,7 +129,7 @@ def admin_login_page_view(request):
 @require_POST
 def api_register(request):
     ip = get_client_ip(request)
-    rl = check_rate_limit(f"register:{ip}", 20, 15 * 60)
+    rl = check_rate_limit(f"register:{ip}", 25, 15 * 60)
     if not rl["allowed"]:
         return JsonResponse(
             {
@@ -118,31 +143,50 @@ def api_register(request):
         return JsonResponse({"error": "Invalid JSON payload."}, status=400)
 
     full_name = str(data.get("fullName", "")).strip()
-    email = str(data.get("email", "")).strip().lower()
     phone = str(data.get("phone", "")).strip()
-    password = str(data.get("password", ""))
-    confirm_password = str(data.get("confirmPassword", ""))
+    batch = str(data.get("batch", "")).strip()
+    gender = str(data.get("gender", "")).strip().title()
+    raw_email = str(data.get("email", "") or "").strip().lower()
+    password = str(data.get("password", "")).strip()
+    confirm_password = data.get("confirmPassword")
 
     if len(full_name) < 2 or len(full_name) > 120:
         return JsonResponse({"error": "Full name is required."}, status=400)
 
-    try:
-        validate_email(email)
-    except ValidationError:
+    phone_digits = _normalize_phone_digits(phone)
+    if len(phone_digits) < 7 or len(phone_digits) > 15:
         return JsonResponse(
-            {"error": "Please enter a valid email address."}, status=400
+            {"error": "Please enter a valid phone number."}, status=400
         )
 
-    if len(phone) < 6 or len(phone) > 30:
-        return JsonResponse({"error": "Phone number is required."}, status=400)
-
-    if len(password) < 8 or len(password) > 100:
+    if batch not in BATCHES:
         return JsonResponse(
-            {"error": "Password must be at least 8 characters."}, status=400
+            {"error": "Please select a valid Batch."}, status=400
         )
 
-    if password != confirm_password:
+    if gender not in GENDERS:
+        return JsonResponse(
+            {"error": "Please select Gender (Male or Female)."}, status=400
+        )
+
+    if not re.fullmatch(r"\d{4}", password):
+        return JsonResponse(
+            {"error": "Password must be a 4-digit number (e.g. 1234)."},
+            status=400,
+        )
+
+    if confirm_password is not None and password != str(confirm_password).strip():
         return JsonResponse({"error": "Passwords do not match."}, status=400)
+
+    email_val = None
+    if raw_email:
+        try:
+            validate_email(raw_email)
+            email_val = raw_email
+        except ValidationError:
+            return JsonResponse(
+                {"error": "Please enter a valid email address."}, status=400
+            )
 
     current_event = get_current_event()
     if not current_event or current_event.status == "COMPLETED":
@@ -153,13 +197,26 @@ def api_register(request):
             status=400,
         )
 
-    existing = Employee.objects.filter(email=email).first()
-    if existing and existing.is_registered:
+    existing_by_phone = _find_employee_by_phone(phone)
+    existing_by_email = (
+        Employee.objects.filter(email=email_val).first() if email_val else None
+    )
+
+    if existing_by_phone and existing_by_phone.is_registered:
+        return JsonResponse(
+            {
+                "error": "This phone number is already registered. Please log in instead."
+            },
+            status=409,
+        )
+
+    if existing_by_email and existing_by_email.is_registered:
         return JsonResponse(
             {"error": "This email address is already registered. Please log in instead."},
             status=409,
         )
 
+    existing = existing_by_phone or existing_by_email
     if existing and (not existing.is_approved or not existing.is_active):
         return JsonResponse(
             {"error": "Your employee record is not approved or is currently inactive."},
@@ -173,6 +230,12 @@ def api_register(request):
         if existing:
             existing.full_name = full_name
             existing.phone = phone
+            existing.batch = batch
+            existing.gender = gender
+            existing.department = batch
+            existing.designation = batch
+            if email_val:
+                existing.email = email_val
             existing.password_hash = pwd_hash
             existing.is_approved = True
             existing.is_active = True
@@ -185,11 +248,13 @@ def api_register(request):
         else:
             emp = Employee.objects.create(
                 employee_code=_generate_unique_employee_code(),
-                email=email,
+                email=email_val,
                 full_name=full_name,
                 phone=phone,
-                department="General",
-                designation="Participant",
+                batch=batch,
+                gender=gender,
+                department=batch,
+                designation=batch,
                 password_hash=pwd_hash,
                 is_approved=True,
                 is_active=True,
@@ -203,12 +268,21 @@ def api_register(request):
             defaults={"participation_status": "CONFIRMED"},
         )
 
-    set_session_user(request, emp.id, "EMPLOYEE", emp.email, emp.full_name)
+    set_session_user(
+        request, emp.id, "EMPLOYEE", emp.email or emp.phone, emp.full_name
+    )
     return JsonResponse(
         {
             "ok": True,
             "requiresVerification": False,
-            "email": email,
+            "phone": emp.phone,
+            "user": {
+                "id": emp.id,
+                "fullName": emp.full_name,
+                "phone": emp.phone,
+                "batch": emp.batch,
+                "gender": emp.gender,
+            },
             "message": "Registration complete! Welcome to KGS Secret Santa 2026.",
         },
         status=201,
@@ -350,14 +424,25 @@ def api_login(request):
     if data is None:
         return JsonResponse({"error": "Invalid JSON payload."}, status=400)
 
-    email = str(data.get("email", "")).strip().lower()
+    identifier = str(
+        data.get("identifier") or data.get("phone") or data.get("email") or ""
+    ).strip()
     password = str(data.get("password", ""))
-    if not email or not password:
-        return JsonResponse({"error": "Email and password are required."}, status=400)
+    if not identifier or not password:
+        return JsonResponse(
+            {"error": "Phone number (or email) and 4-digit password are required."},
+            status=400,
+        )
 
-    emp = Employee.objects.filter(email=email).first()
+    if "@" in identifier:
+        emp = Employee.objects.filter(email=identifier.lower()).first()
+    else:
+        emp = _find_employee_by_phone(identifier)
+
     if not emp or not emp.is_registered or not emp.password_hash:
-        return JsonResponse({"error": "Invalid company email or password."}, status=401)
+        return JsonResponse(
+            {"error": "Invalid phone number/email or password."}, status=401
+        )
 
     if not emp.is_active:
         return JsonResponse(
@@ -366,7 +451,9 @@ def api_login(request):
         )
 
     if not verify_secret(password, emp.password_hash):
-        return JsonResponse({"error": "Invalid company email or password."}, status=401)
+        return JsonResponse(
+            {"error": "Invalid phone number/email or password."}, status=401
+        )
 
     if not emp.email_verified_at:
         emp.email_verified_at = timezone.now()
@@ -388,14 +475,17 @@ def api_login(request):
                 defaults={"participation_status": "CONFIRMED"},
             )
 
-    set_session_user(request, emp.id, "EMPLOYEE", emp.email, emp.full_name)
+    set_session_user(request, emp.id, "EMPLOYEE", emp.email or emp.phone, emp.full_name)
     return JsonResponse(
         {
             "ok": True,
             "user": {
                 "id": emp.id,
                 "fullName": emp.full_name,
-                "email": emp.email,
+                "phone": emp.phone,
+                "email": emp.email or "",
+                "batch": emp.batch or emp.department,
+                "gender": emp.gender,
                 "department": emp.department,
             },
         }

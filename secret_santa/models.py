@@ -21,8 +21,10 @@ class AdminAccount(models.Model):
 class Employee(models.Model):
     employee_code = models.CharField(max_length=32, unique=True)
     full_name = models.CharField(max_length=120)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, null=True, blank=True)
     phone = models.CharField(max_length=30, blank=True, default="")
+    batch = models.CharField(max_length=80, blank=True, default="")
+    gender = models.CharField(max_length=20, blank=True, default="")
     department = models.CharField(max_length=80, default="General")
     designation = models.CharField(max_length=80, default="Participant")
     password_hash = models.CharField(max_length=255, null=True, blank=True)

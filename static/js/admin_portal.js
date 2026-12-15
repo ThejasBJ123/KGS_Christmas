@@ -312,20 +312,23 @@
                   <div class="flex items-center gap-1.5 font-bold text-forest-900 group-hover:text-forest-700 group-hover:underline">
                     <span>${esc(emp.secretPartner.fullName)}</span>
                   </div>
-                  <div class="text-[11px] text-forest-900/60">${esc(emp.secretPartner.employeeCode)} • ${esc(emp.secretPartner.department)}${emp.secretPartner.revealedAt ? " • Spun" : ""}</div>
+                  <div class="text-[11px] text-forest-900/60">${esc(emp.secretPartner.employeeCode)} • ${esc(emp.secretPartner.batch || emp.secretPartner.department)}${emp.secretPartner.revealedAt ? " • Spun" : ""}</div>
                 </button>`
               : `<span class="text-xs text-forest-900/45">Not assigned yet</span>`;
+
+            const contactLine = [emp.phone, emp.email].filter(Boolean).join(" • ") || "—";
+            const metaLine = [emp.gender, emp.designation].filter(Boolean).join(" • ") || "Participant";
 
             return `
               <tr class="hover:bg-forest-50/50">
                 <td class="px-4 py-3 font-mono text-xs font-semibold">${esc(emp.employeeCode)}</td>
                 <td class="px-4 py-3">
                   <div class="font-semibold text-forest-950">${esc(emp.fullName)}</div>
-                  <div class="text-xs text-forest-900/65">${esc(emp.email)}</div>
+                  <div class="text-xs text-forest-900/65">${esc(contactLine)}</div>
                 </td>
                 <td class="px-4 py-3">
-                  <div class="text-forest-950">${esc(emp.department)}</div>
-                  <div class="text-xs text-forest-900/60">${esc(emp.designation)}</div>
+                  <div class="text-forest-950">${esc(emp.batch || emp.department)}</div>
+                  <div class="text-xs text-forest-900/60">${esc(metaLine)}</div>
                 </td>
                 <td class="px-4 py-3 text-xs">
                   <span class="rounded-full px-2.5 py-0.5 font-semibold ${emp.isRegistered && emp.emailVerifiedAt ? "bg-forest-100 text-forest-800" : "bg-gold-100 text-gold-600"}">
@@ -433,7 +436,7 @@
             )
             .map(
               (p) =>
-                `<option value="${p.id}">${esc(p.fullName)} (${esc(p.employeeCode)} • ${esc(p.department)})</option>`
+                `<option value="${p.id}">${esc(p.fullName)} (${esc(p.employeeCode)} • ${esc(p.batch || p.department)})</option>`
             )
             .join("");
       }
@@ -500,9 +503,13 @@
     editingEmp = emp;
     document.getElementById("ee-title").textContent = `Edit Employee (${emp.employeeCode})`;
     document.getElementById("ee-name").value = emp.fullName;
-    document.getElementById("ee-email").value = emp.email;
-    document.getElementById("ee-dept").value = emp.department;
-    document.getElementById("ee-desig").value = emp.designation;
+    document.getElementById("ee-email").value = emp.email || "";
+    const eePhone = document.getElementById("ee-phone");
+    if (eePhone) eePhone.value = emp.phone || "";
+    document.getElementById("ee-dept").value = emp.batch || emp.department || "General";
+    const eeGender = document.getElementById("ee-gender");
+    if (eeGender) eeGender.value = emp.gender || "";
+    document.getElementById("ee-desig").value = emp.designation || "";
     document.getElementById("ee-part-status").value = emp.participationStatus;
     document.getElementById("ee-active").checked = Boolean(emp.isActive);
     document.getElementById("modal-edit-emp")?.classList.remove("hidden");
@@ -708,7 +715,9 @@
         fullName: document.getElementById("ae-name").value,
         email: document.getElementById("ae-email").value,
         phone: document.getElementById("ae-phone").value,
+        batch: document.getElementById("ae-dept").value,
         department: document.getElementById("ae-dept").value,
+        gender: document.getElementById("ae-gender")?.value || "",
         designation: document.getElementById("ae-desig").value,
       }),
     });
@@ -790,7 +799,10 @@
       body: JSON.stringify({
         fullName: document.getElementById("ee-name").value,
         email: document.getElementById("ee-email").value,
+        phone: document.getElementById("ee-phone")?.value ?? "",
+        batch: document.getElementById("ee-dept").value,
         department: document.getElementById("ee-dept").value,
+        gender: document.getElementById("ee-gender")?.value ?? "",
         designation: document.getElementById("ee-desig").value,
         isActive: document.getElementById("ee-active").checked,
         participationStatus:

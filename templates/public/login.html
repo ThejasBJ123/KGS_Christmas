@@ -25,16 +25,16 @@
 
         <form id="form-login" class="space-y-4">
           <div>
-            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Email</label>
-            <input id="login-email" required type="email" placeholder="name@kaizentrix.com" class="input-field" />
+            <label for="login-identifier" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Phone Number (or Email)</label>
+            <input id="login-identifier" required type="text" autocomplete="username" placeholder="+91 98450 00000" class="input-field" />
           </div>
           <div>
             <div class="mb-1.5 flex items-center justify-between">
-              <label class="text-xs font-semibold uppercase tracking-wide text-forest-900">Password</label>
+              <label for="login-pw" class="text-xs font-semibold uppercase tracking-wide text-forest-900">4-Digit Password</label>
               <a href="/forgot-password" class="text-xs font-semibold text-forest-700 hover:underline">Forgot password?</a>
             </div>
             <div class="relative">
-              <input id="login-pw" required type="password" class="input-field pr-14" />
+              <input id="login-pw" required type="password" inputmode="numeric" placeholder="4-digit password" class="input-field pr-14" />
               <button type="button" id="toggle-login-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-forest-800 hover:underline">Show</button>
             </div>
           </div>
@@ -58,7 +58,7 @@
   const fLogin = document.getElementById("form-login");
   const errEl = document.getElementById("login-err");
   const infoEl = document.getElementById("login-info");
-  const emailEl = document.getElementById("login-email");
+  const identifierEl = document.getElementById("login-identifier");
   const pwEl = document.getElementById("login-pw");
 
   document.getElementById("toggle-login-pw")?.addEventListener("click", (e) => {
@@ -73,7 +73,7 @@
     infoEl.classList.add("hidden");
     const res = await window.kgsApiFetch("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: emailEl.value, password: pwEl.value }),
+      body: JSON.stringify({ identifier: identifierEl.value, password: pwEl.value }),
     });
     const data = await res.json();
     if (!res.ok) {

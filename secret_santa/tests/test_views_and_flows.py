@@ -24,15 +24,32 @@ class EndToEndFlowTests(TestCase):
 
     def test_five_field_direct_registration_and_login(self):
         c = Client()
+        # Reject invalid non-4-digit password
+        bad_pw = c.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Kuldeep Sharma",
+                    "phone": "+9198217464429",
+                    "batch": "Intern Batch 1",
+                    "gender": "Male",
+                    "password": "abc",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(bad_pw.status_code, 400)
+
+        # Valid 5-field registration (Name, Phone, Batch, Gender, 4-digit PIN)
         res = c.post(
             "/api/auth/register",
             data=json.dumps(
                 {
                     "fullName": "Kuldeep Sharma",
-                    "email": "kuldeep@gmail.com",
                     "phone": "+9198217464429",
-                    "password": "Password123!",
-                    "confirmPassword": "Password123!",
+                    "batch": "Intern Batch 1",
+                    "gender": "Male",
+                    "password": "1234",
                 }
             ),
             content_type="application/json",
@@ -40,16 +57,52 @@ class EndToEndFlowTests(TestCase):
         self.assertEqual(res.status_code, 201)
         body = res.json()
         self.assertFalse(body["requiresVerification"])
+        self.assertEqual(body["user"]["batch"], "Intern Batch 1")
+        self.assertEqual(body["user"]["gender"], "Male")
         self.assertEqual(c.get("/dashboard").status_code, 200)
 
+        # Duplicate phone rejected with 409
+        dup = c.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Another User",
+                    "phone": "98217464429",
+                    "batch": "Developer Team",
+                    "gender": "Female",
+                    "password": "5678",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(dup.status_code, 409)
+
+        # Login with phone number + 4-digit PIN
         c.post("/api/auth/logout")
         login_res = c.post(
             "/api/auth/login",
-            data=json.dumps({"email": "kuldeep@gmail.com", "password": "Password123!"}),
+            data=json.dumps({"identifier": "+9198217464429", "password": "1234"}),
             content_type="application/json",
         )
         self.assertEqual(login_res.status_code, 200)
         self.assertEqual(c.get("/dashboard").status_code, 200)
+
+        # Register second phone-only employee, draw, finalize, and spin without emails
+        c2 = Client()
+        res2 = c2.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Priya Nair",
+                    "phone": "+919876543210",
+                    "batch": "Company Staff",
+                    "gender": "Female",
+                    "password": "4321",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(res2.status_code, 201)
 
     def test_admin_assign_activate_spin_and_spin_again_no_repeat(self):
         adm = Client()

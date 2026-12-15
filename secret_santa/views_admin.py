@@ -214,8 +214,10 @@ def api_admin_employees(request):
                     "id": emp.id,
                     "employeeCode": emp.employee_code,
                     "fullName": emp.full_name,
-                    "email": emp.email,
+                    "email": emp.email or "",
                     "phone": emp.phone,
+                    "batch": emp.batch or emp.department,
+                    "gender": emp.gender,
                     "department": emp.department,
                     "designation": emp.designation,
                     "isApproved": emp.is_approved,
@@ -259,21 +261,32 @@ def api_admin_employees(request):
 
     emp_code = str(data.get("employeeCode", "")).strip().upper()
     full_name = str(data.get("fullName", "")).strip()
-    email = str(data.get("email", "")).strip().lower()
+    raw_email = str(data.get("email") or "").strip().lower()
+    email = raw_email if raw_email else None
     phone = str(data.get("phone", "")).strip()
-    department = str(data.get("department", "General")).strip() or "General"
+    batch = str(data.get("batch", "")).strip()
+    gender = str(data.get("gender", "")).strip()
+    department = str(data.get("department", "")).strip() or batch or "General"
     designation = str(data.get("designation", "Employee")).strip() or "Employee"
 
     if len(emp_code) < 2 or len(full_name) < 2:
         return JsonResponse(
             {"error": "Valid Employee ID and Full Name are required."}, status=400
         )
-    try:
-        validate_email(email)
-    except ValidationError:
-        return JsonResponse({"error": "Valid email is required."}, status=400)
+    if email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({"error": "Valid email is required."}, status=400)
+    elif not phone:
+        return JsonResponse(
+            {"error": "Phone number or email is required."}, status=400
+        )
 
-    if Employee.objects.filter(Q(employee_code=emp_code) | Q(email=email)).exists():
+    dup_q = Q(employee_code=emp_code)
+    if email:
+        dup_q |= Q(email=email)
+    if Employee.objects.filter(dup_q).exists():
         return JsonResponse(
             {"error": "An employee with this Employee ID or Email already exists."},
             status=409,
@@ -284,6 +297,8 @@ def api_admin_employees(request):
         full_name=full_name,
         email=email,
         phone=phone,
+        batch=batch,
+        gender=gender,
         department=department,
         designation=designation,
         is_approved=bool(data.get("isApproved", True)),
@@ -353,9 +368,14 @@ def api_admin_employee_detail(request, emp_id: int):
     if "fullName" in data:
         emp.full_name = str(data["fullName"]).strip()
     if "email" in data:
-        emp.email = str(data["email"]).strip().lower()
+        raw_em = str(data["email"] or "").strip().lower()
+        emp.email = raw_em if raw_em else None
     if "phone" in data:
         emp.phone = str(data["phone"]).strip()
+    if "batch" in data:
+        emp.batch = str(data["batch"]).strip()
+    if "gender" in data:
+        emp.gender = str(data["gender"]).strip()
     if "department" in data:
         emp.department = str(data["department"]).strip()
     if "designation" in data:
@@ -539,16 +559,16 @@ def api_admin_reports_export(request):
     headers = [
         "Employee ID",
         "Employee Name",
-        "Company Email",
         "Phone",
-        "Department",
-        "Designation",
+        "Email",
+        "Batch / Department",
+        "Gender",
         "Account Status",
         "Participation Status",
         "Draw #",
         "Secret Partner ID",
         "Secret Partner Name",
-        "Secret Partner Department",
+        "Secret Partner Batch",
         "Assignment State",
         "Spin / Revealed At",
         "Reveal Email Status",
@@ -570,16 +590,16 @@ def api_admin_reports_export(request):
             [
                 emp.employee_code,
                 emp.full_name,
-                emp.email,
                 emp.phone,
-                emp.department,
-                emp.designation,
+                emp.email or "",
+                emp.batch or emp.department,
+                emp.gender or "",
                 acct_status,
                 part.participation_status if part else "NOT_ENROLLED",
                 part.draw_number if part and part.draw_number else "",
                 pair.recipient.employee_code if pair else "",
                 pair.recipient.full_name if pair else "Not Assigned",
-                pair.recipient.department if pair else "",
+                (pair.recipient.batch or pair.recipient.department) if pair else "",
                 ("Finalized" if pair.is_finalized else "Draft") if pair else "Unassigned",
                 pair.revealed_at.isoformat() if pair and pair.revealed_at else "Not Spun",
                 mail.delivery_status if mail else "NOT_SENT",
@@ -945,14 +965,9 @@ def api_admin_event_assignments(request, event_id: int):
         if assignments
         else None
     )
-    invalid_emails = [
-        p.employee.full_name
-        for p in participants
-        if not p.employee.email or "@" not in p.employee.email
-    ]
     if validation:
-        validation["allEmailsValid"] = len(invalid_emails) == 0
-        validation["invalidEmails"] = invalid_emails
+        validation["allEmailsValid"] = True
+        validation["invalidEmails"] = []
 
     return JsonResponse(
         {
@@ -1209,18 +1224,6 @@ def api_admin_event_finalize(request, event_id: int):
             status=400,
         )
 
-    missing_email = next(
-        (p for p in participants if not p.employee.email or "@" not in p.employee.email),
-        None,
-    )
-    if missing_email:
-        return JsonResponse(
-            {
-                "error": f"Cannot finalize: participant {missing_email.employee.full_name} lacks a valid email address."
-            },
-            status=400,
-        )
-
     with transaction.atomic():
         Assignment.objects.filter(
             event=ev, assignment_version=ev.active_assignment_version
@@ -1282,6 +1285,9 @@ def api_admin_event_send_emails(request, event_id: int):
     skipped = 0
 
     for pair in assignments:
+        if not pair.giver.email:
+            skipped += 1
+            continue
         log = existing_logs.get(pair.giver_id)
         if log and log.delivery_status == "SENT":
             skipped += 1

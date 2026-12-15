@@ -188,9 +188,15 @@
 
       <div class="festive-card flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
         <div class="flex flex-1 flex-wrap gap-2.5">
-          <input id="emp-search" placeholder="Search employee name, ID, or email..." class="input-field min-w-[200px] flex-1" />
+          <input id="emp-search" placeholder="Search name, phone, batch, or ID..." class="input-field min-w-[200px] flex-1" />
           <select id="emp-dept" class="input-field w-auto">
-            <option value="ALL">All Departments</option>
+            <option value="ALL">All Batches / Teams</option>
+            <option value="Intern Batch 1">Intern Batch 1</option>
+            <option value="Intern Batch 2">Intern Batch 2</option>
+            <option value="Intern Batch 3">Intern Batch 3</option>
+            <option value="Intern Batch 4">Intern Batch 4</option>
+            <option value="Developer Team">Developer Team</option>
+            <option value="Company Staff">Company Staff</option>
             <option value="Engineering">Engineering</option>
             <option value="Product & Design">Product & Design</option>
             <option value="People & HR">People & HR</option>
@@ -220,7 +226,7 @@
               <tr>
                 <th class="px-4 py-3">ID</th>
                 <th class="px-4 py-3">Employee Name</th>
-                <th class="px-4 py-3">Department</th>
+                <th class="px-4 py-3">Batch / Team</th>
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3">Secret Partner Name</th>
                 <th class="px-4 py-3 text-right">Actions</th>
@@ -297,9 +303,15 @@
       <form id="form-add-emp" class="mt-4 space-y-3">
         <input id="ae-code" required placeholder="Employee ID (e.g. KGS012)" class="input-field" />
         <input id="ae-name" required placeholder="Full Name" class="input-field" />
-        <input id="ae-email" required type="email" placeholder="Company Email" class="input-field" />
-        <input id="ae-phone" placeholder="Phone" class="input-field" />
+        <input id="ae-phone" required placeholder="Phone Number" class="input-field" />
+        <input id="ae-email" type="email" placeholder="Company Email (optional)" class="input-field" />
         <select id="ae-dept" class="input-field">
+          <option value="Intern Batch 1">Intern Batch 1</option>
+          <option value="Intern Batch 2">Intern Batch 2</option>
+          <option value="Intern Batch 3">Intern Batch 3</option>
+          <option value="Intern Batch 4">Intern Batch 4</option>
+          <option value="Developer Team">Developer Team</option>
+          <option value="Company Staff">Company Staff</option>
           <option value="Engineering">Engineering</option>
           <option value="Product & Design">Product & Design</option>
           <option value="People & HR">People & HR</option>
@@ -308,7 +320,12 @@
           <option value="Customer Success">Customer Success</option>
           <option value="General">General</option>
         </select>
-        <input id="ae-desig" required placeholder="Designation" class="input-field" />
+        <select id="ae-gender" class="input-field">
+          <option value="">Gender (optional)</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+        <input id="ae-desig" placeholder="Designation (optional)" value="Participant" class="input-field" />
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-add-emp" class="btn-secondary">Cancel</button>
           <button type="submit" class="btn-primary">Save Employee</button>
@@ -322,9 +339,16 @@
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
       <h3 id="ee-title" class="font-serif text-xl font-bold text-forest-950">Edit Employee</h3>
       <form id="form-edit-emp" class="mt-4 space-y-3">
-        <input id="ee-name" required class="input-field" />
-        <input id="ee-email" required type="email" class="input-field" />
+        <input id="ee-name" required placeholder="Full Name" class="input-field" />
+        <input id="ee-phone" placeholder="Phone Number" class="input-field" />
+        <input id="ee-email" type="email" placeholder="Email (optional)" class="input-field" />
         <select id="ee-dept" class="input-field">
+          <option value="Intern Batch 1">Intern Batch 1</option>
+          <option value="Intern Batch 2">Intern Batch 2</option>
+          <option value="Intern Batch 3">Intern Batch 3</option>
+          <option value="Intern Batch 4">Intern Batch 4</option>
+          <option value="Developer Team">Developer Team</option>
+          <option value="Company Staff">Company Staff</option>
           <option value="Engineering">Engineering</option>
           <option value="Product & Design">Product & Design</option>
           <option value="People & HR">People & HR</option>
@@ -333,7 +357,12 @@
           <option value="Customer Success">Customer Success</option>
           <option value="General">General</option>
         </select>
-        <input id="ee-desig" required class="input-field" />
+        <select id="ee-gender" class="input-field">
+          <option value="">Gender (optional)</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+        <input id="ee-desig" placeholder="Designation (optional)" class="input-field" />
         <select id="ee-part-status" class="input-field">
           <option value="NOT_ENROLLED">Not Enrolled</option>
           <option value="REGISTERED">Registered</option>

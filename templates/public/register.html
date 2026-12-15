@@ -29,16 +29,11 @@
         <div id="reg-err" class="mb-5 hidden rounded-xl border border-crimson-600/30 bg-crimson-100 px-4 py-3 text-sm font-medium text-crimson-700"></div>
         <div id="reg-info" class="mb-5 hidden rounded-xl border border-forest-700/25 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-900"></div>
 
-        <!-- Step 1: 5-Field Registration Form -->
+        <!-- 5-Field Registration Form -->
         <form id="form-register" class="space-y-4">
           <div>
             <label for="reg-full-name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Full Name *</label>
             <input id="reg-full-name" name="fullName" type="text" autocomplete="name" required placeholder="Your full name" class="input-field" />
-          </div>
-
-          <div>
-            <label for="reg-email" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Email *</label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="input-field" />
           </div>
 
           <div>
@@ -47,16 +42,37 @@
           </div>
 
           <div>
-            <label for="reg-password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Password * (min 8 chars)</label>
-            <div class="relative">
-              <input id="reg-password" name="newPassword" type="password" autocomplete="new-password" required minlength="8" class="input-field pr-14" />
-              <button type="button" id="toggle-reg-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-forest-800 hover:underline">Show</button>
+            <label for="reg-batch" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Batch *</label>
+            <select id="reg-batch" name="batch" required class="input-field">
+              <option value="" disabled selected>-- Select your batch --</option>
+              <option value="Intern Batch 1">Intern Batch 1</option>
+              <option value="Intern Batch 2">Intern Batch 2</option>
+              <option value="Intern Batch 3">Intern Batch 3</option>
+              <option value="Intern Batch 4">Intern Batch 4</option>
+              <option value="Developer Team">Developer Team</option>
+              <option value="Company Staff">Company Staff</option>
+            </select>
+          </div>
+
+          <div>
+            <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Gender *</span>
+            <input id="reg-gender" name="gender" type="hidden" value="" />
+            <div class="grid grid-cols-2 gap-3" role="group" aria-label="Gender">
+              <button type="button" data-gender-btn="Male" class="gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50">
+                <span>Male</span>
+              </button>
+              <button type="button" data-gender-btn="Female" class="gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50">
+                <span>Female</span>
+              </button>
             </div>
           </div>
 
           <div>
-            <label for="reg-confirm-password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Confirm Password *</label>
-            <input id="reg-confirm-password" name="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" class="input-field" />
+            <label for="reg-password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">4-Digit Password *</label>
+            <div class="relative">
+              <input id="reg-password" name="password" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required placeholder="4-digit PIN (e.g. 1234)" class="input-field pr-14" />
+              <button type="button" id="toggle-reg-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-forest-800 hover:underline">Show</button>
+            </div>
           </div>
 
           <button type="submit" id="btn-register-submit" class="btn-primary w-full py-3">
@@ -81,13 +97,31 @@
   const errBox = document.getElementById("reg-err");
   const infoBox = document.getElementById("reg-info");
   const pwInput = document.getElementById("reg-password");
-  const cpwInput = document.getElementById("reg-confirm-password");
+  const genderInput = document.getElementById("reg-gender");
+  const genderBtns = document.querySelectorAll("[data-gender-btn]");
   const toggleBtn = document.getElementById("toggle-reg-pw");
+
+  genderBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selected = btn.getAttribute("data-gender-btn");
+      genderInput.value = selected;
+      genderBtns.forEach((b) => {
+        const isActive = b === btn;
+        b.setAttribute("aria-pressed", String(isActive));
+        b.className = isActive
+          ? "gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900 bg-forest-900 px-4 py-2.5 text-sm font-bold text-gold-300 shadow-sm transition"
+          : "gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50";
+      });
+    });
+  });
+
+  pwInput?.addEventListener("input", () => {
+    pwInput.value = pwInput.value.replace(/\D/g, "").slice(0, 4);
+  });
 
   toggleBtn?.addEventListener("click", () => {
     const show = pwInput.type === "password";
     pwInput.type = show ? "text" : "password";
-    cpwInput.type = show ? "text" : "password";
     toggleBtn.textContent = show ? "Hide" : "Show";
   });
 
@@ -101,15 +135,33 @@
     e.preventDefault();
     setMsg(errBox, "");
     setMsg(infoBox, "");
+
+    const batch = document.getElementById("reg-batch").value;
+    const gender = genderInput.value;
+    const password = pwInput.value.trim();
+
+    if (!batch) {
+      setMsg(errBox, "Please select your Batch.");
+      return;
+    }
+    if (!gender) {
+      setMsg(errBox, "Please select your Gender (Male or Female).");
+      return;
+    }
+    if (!/^\d{4}$/.test(password)) {
+      setMsg(errBox, "Password must be a 4-digit number (e.g. 1234).");
+      return;
+    }
+
     const btn = document.getElementById("btn-register-submit");
     btn.disabled = true;
     try {
       const payload = {
         fullName: document.getElementById("reg-full-name").value,
-        email: document.getElementById("reg-email").value,
         phone: document.getElementById("reg-phone").value,
-        password: pwInput.value,
-        confirmPassword: cpwInput.value,
+        batch,
+        gender,
+        password,
       };
       const res = await window.kgsApiFetch("/api/auth/register", {
         method: "POST",
