@@ -71,9 +71,15 @@
     }
 
     if (state.hasSpun && state.recipient) {
-      const deptHtml = state.recipient.department
-        ? `<div class="mt-1.5 text-sm font-medium text-ivory/90">Department: ${esc(state.recipient.department)}</div>`
-        : "";
+      const batchVal = state.recipient.batch || state.recipient.department;
+      const genderVal = state.recipient.gender;
+      const detailsHtml =
+        batchVal || genderVal
+          ? `<div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-ivory/95">
+              ${batchVal ? `<span class="rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1">Batch: ${esc(batchVal)}</span>` : ""}
+              ${genderVal ? `<span class="rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1">Gender: ${esc(genderVal)}</span>` : ""}
+            </div>`
+          : "";
       const notesHtml = state.recipient.notes
         ? `<div class="rounded-xl border border-gold-400/40 bg-gold-100/50 p-4">
             <div class="text-xs font-bold uppercase tracking-wider text-crimson-700">Helpful Notes / Restrictions</div>
@@ -89,7 +95,7 @@
             </div>
             <div class="mt-4 text-xs uppercase tracking-widest text-ivory/75">You Are Secret Santa For</div>
             <div class="mt-2 font-serif text-3xl font-bold text-gold-300">${esc(state.recipient.fullName)}</div>
-            ${deptHtml}
+            ${detailsHtml}
             <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-ivory/80">
               Keep it a joyful secret! (One spin per employee)
             </div>

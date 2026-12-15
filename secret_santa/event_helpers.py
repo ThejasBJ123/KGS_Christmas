@@ -154,6 +154,10 @@ def build_employee_secret_santa_payload(
         "wheelNames": wheel_names,
         "recipient": {
             "fullName": assignment.recipient.full_name,
+            "batch": (assignment.recipient.batch or assignment.recipient.department)
+            if event.show_recipient_department
+            else None,
+            "gender": assignment.recipient.gender or "",
             "department": assignment.recipient.department
             if event.show_recipient_department
             else None,

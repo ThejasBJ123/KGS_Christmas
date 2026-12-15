@@ -167,6 +167,8 @@ class EndToEndFlowTests(TestCase):
         spin1 = emp.post("/api/employee/secret-santa").json()
         self.assertTrue(spin1["ok"])
         self.assertFalse(spin1["alreadySpun"])
+        self.assertIn("batch", spin1["recipient"])
+        self.assertIn("gender", spin1["recipient"])
         first_partner = spin1["targetName"]
         self.assertNotEqual(first_partner, "Aarav Menon")
 
