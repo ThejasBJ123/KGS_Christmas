@@ -135,3 +135,11 @@ class EndToEndFlowTests(TestCase):
         )
         blocked_spin = emp.post("/api/employee/secret-santa")
         self.assertEqual(blocked_spin.status_code, 403)
+
+        # Clear All Employees resets even after finalization
+        clr = adm.post("/api/admin/employees/clear-all")
+        self.assertEqual(clr.status_code, 200)
+        self.assertTrue(clr.json()["ok"])
+        event.refresh_from_db()
+        self.assertEqual(event.status, "REGISTRATION_OPEN")
+        self.assertEqual(event.active_assignment_version, 0)

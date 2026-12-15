@@ -57,6 +57,11 @@ urlpatterns = [
         "api_admin_employees_import",
     ),
     opt_path(
+        "api/admin/employees/clear-all",
+        views_admin.api_admin_employees_clear_all,
+        "api_admin_employees_clear_all",
+    ),
+    opt_path(
         "api/admin/employees/export",
         views_admin.api_admin_employees_export,
         "api_admin_employees_export",

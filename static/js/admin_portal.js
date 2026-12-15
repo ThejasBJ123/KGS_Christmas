@@ -723,6 +723,24 @@
   document.getElementById("btn-open-import-csv")?.addEventListener("click", () => {
     document.getElementById("modal-import-csv")?.classList.remove("hidden");
   });
+  document.getElementById("btn-clear-all-emp")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (
+        !window.confirm(
+          "Delete ALL employees, secret partner pairs, and reset the event to Registration Open?"
+        )
+      ) {
+        return;
+      }
+      const res = await window.kgsApiFetch("/api/admin/employees/clear-all", {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Failed to clear employees.");
+      showBanner("ok", data.message || "All employee data cleared.");
+      await refreshAll();
+    })
+  );
   document.getElementById("btn-cancel-import-csv")?.addEventListener("click", () => {
     document.getElementById("modal-import-csv")?.classList.add("hidden");
   });

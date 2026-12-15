@@ -377,6 +377,36 @@ def api_admin_employee_detail(request, emp_id: int):
 
 
 @require_POST
+def api_admin_employees_clear_all(request):
+    admin = get_authenticated_admin(request)
+    if not admin:
+        return JsonResponse({"error": "Unauthorized"}, status=401)
+
+    with transaction.atomic():
+        Assignment.objects.all().delete()
+        AssignmentHistory.objects.all().delete()
+        EmailLog.objects.all().delete()
+        Wishlist.objects.all().delete()
+        EventParticipant.objects.all().delete()
+        deleted_count, _ = Employee.objects.all().delete()
+        Event.objects.all().update(
+            status="REGISTRATION_OPEN",
+            active_assignment_version=0,
+            finalized_at=None,
+            finalized_by=None,
+            spinner_mode="SCHEDULED",
+        )
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "deletedCount": deleted_count,
+            "message": f"Cleared {deleted_count} employee(s) and reset the event to Registration Open.",
+        }
+    )
+
+
+@require_POST
 def api_admin_employees_import(request):
     admin = get_authenticated_admin(request)
     if not admin:
