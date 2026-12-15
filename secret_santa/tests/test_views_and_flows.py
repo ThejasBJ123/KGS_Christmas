@@ -356,14 +356,25 @@ class EndToEndFlowTests(TestCase):
         )
         self.assertEqual(prev.status_code, 200)
 
-        # Thejas spins and sees recipient batch & gender
+        # Reassign Thejas Bj -> Ananya Rao to also verify PATCH edit-partner + deterministic Batch/Gender
+        ananya_id = adm.get("/api/admin/employees?q=ananya@example.com").json()["employees"][0]["id"]
+        if next(a["recipientId"] for a in assigns if a["giverId"] == thejas_id) != ananya_id:
+            ep = adm.patch(
+                f"/api/admin/events/{event.id}/assignments/{thejas_id}",
+                data=json.dumps({"newRecipientId": ananya_id, "reason": "Verify deterministic spin target"}),
+                content_type="application/json",
+            )
+            self.assertEqual(ep.status_code, 200)
+
+        # Thejas spins and sees Ananya's batch & gender
         spin_res = c.post(
             "/api/employee/secret-santa",
             HTTP_X_CSRFTOKEN=c.cookies["csrftoken"].value,
         ).json()
         self.assertTrue(spin_res["ok"])
-        self.assertTrue(spin_res["recipient"]["batch"])
-        self.assertIn(spin_res["recipient"]["gender"], ("Male", "Female"))
+        self.assertEqual(spin_res["targetName"], "Ananya Rao")
+        self.assertEqual(spin_res["recipient"]["batch"], "Developer Team")
+        self.assertEqual(spin_res["recipient"]["gender"], "Female")
 
         # Employees & Reports CSV export work cleanly
         self.assertEqual(adm.get("/api/admin/employees/export").status_code, 200)

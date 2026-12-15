@@ -1149,6 +1149,7 @@ def api_admin_event_edit_partner(request, event_id: int, giver_id: int):
     if not data or not data.get("newRecipientId"):
         return JsonResponse({"error": "Please select a recipient."}, status=400)
 
+    giver_id = int(giver_id)
     new_recipient_id = int(data["newRecipientId"])
     reason = str(data.get("reason", "")).strip()
     is_post_final = ev.status in ("FINALIZED", "COMPLETED")

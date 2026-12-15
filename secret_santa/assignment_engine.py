@@ -124,6 +124,8 @@ def compute_partner_edit(
     new_recipient_id: int,
 ) -> dict:
     """Computes a valid 2-way swap or 3-way rotation for an admin partner edit."""
+    giver_id = int(giver_id)
+    new_recipient_id = int(new_recipient_id)
     participant_ids = [a.giver_id for a in current_assignments]
     initial_val = validate_assignments(participant_ids, current_assignments)
     if not initial_val["valid"]:

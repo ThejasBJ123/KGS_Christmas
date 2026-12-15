@@ -80,16 +80,9 @@
               ${genderVal ? `<span class="rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1">Gender: ${esc(genderVal)}</span>` : ""}
             </div>`
           : "";
-      const notesHtml = state.recipient.notes
-        ? `<div class="rounded-xl border border-gold-400/40 bg-gold-100/50 p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-crimson-700">Helpful Notes / Restrictions</div>
-            <p class="mt-1 text-sm text-forest-950">${esc(state.recipient.notes)}</p>
-          </div>`
-        : "";
-
       root.innerHTML = `
-        <div class="grid gap-6 md:grid-cols-12 md:items-center">
-          <div class="relative overflow-hidden rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 p-6 text-center text-white shadow-lg md:col-span-6">
+        <div class="mx-auto max-w-lg">
+          <div class="relative overflow-hidden rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 p-6 text-center text-white shadow-lg">
             <div class="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-300">
               Your Spin Result (Locked)
             </div>
@@ -99,13 +92,6 @@
             <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-ivory/80">
               Keep it a joyful secret! (One spin per employee)
             </div>
-          </div>
-          <div class="space-y-4 md:col-span-6">
-            <div class="rounded-xl border border-forest-900/10 bg-forest-50 p-4">
-              <div class="text-xs font-bold uppercase tracking-wider text-forest-800">Their Wishlist & Gift Preferences</div>
-              <p class="mt-2 text-sm text-forest-950">${esc(state.recipient.giftPreferences || "No specific wishlist added yet — feel free to surprise them thoughtfully!")}</p>
-            </div>
-            ${notesHtml}
           </div>
         </div>`;
       return;
