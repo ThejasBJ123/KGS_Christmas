@@ -44,7 +44,7 @@
             Your Secret Santa Spin Hub
           </h1>
           <p class="mt-1.5 text-sm text-ivory/80">
-            {{ employee.phone|default:employee.email }} • {{ employee.batch|default:employee.department }}{% if employee.gender %} • {{ employee.gender }}{% endif %} • ID: <strong class="text-white">{{ employee.employee_code }}</strong>
+            {{ employee.phone }}{% if employee.email %} • {{ employee.email }}{% endif %} • {{ employee.batch|default:employee.department }}{% if employee.gender %} • {{ employee.gender }}{% endif %} • ID: <strong class="text-white">{{ employee.employee_code }}</strong>
           </p>
         </div>
 

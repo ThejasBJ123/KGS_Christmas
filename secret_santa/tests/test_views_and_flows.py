@@ -30,7 +30,8 @@ class EndToEndFlowTests(TestCase):
             data=json.dumps(
                 {
                     "fullName": "Kuldeep Sharma",
-                    "phone": "+9198217464429",
+                    "email": "kuldeep@gmail.com",
+                    "phone": "+918217464429",
                     "batch": "Intern Batch 1",
                     "gender": "Male",
                     "password": "abc",
@@ -40,13 +41,14 @@ class EndToEndFlowTests(TestCase):
         )
         self.assertEqual(bad_pw.status_code, 400)
 
-        # Valid 5-field registration (Name, Phone, Batch, Gender, 4-digit PIN)
+        # Valid registration (Name, Email, Phone, Batch, Gender, 4-digit PIN)
         res = c.post(
             "/api/auth/register",
             data=json.dumps(
                 {
                     "fullName": "Kuldeep Sharma",
-                    "phone": "+9198217464429",
+                    "email": "kuldeep@gmail.com",
+                    "phone": "+918217464429",
                     "batch": "Intern Batch 1",
                     "gender": "Male",
                     "password": "1234",
@@ -57,6 +59,7 @@ class EndToEndFlowTests(TestCase):
         self.assertEqual(res.status_code, 201)
         body = res.json()
         self.assertFalse(body["requiresVerification"])
+        self.assertEqual(body["user"]["email"], "kuldeep@gmail.com")
         self.assertEqual(body["user"]["batch"], "Intern Batch 1")
         self.assertEqual(body["user"]["gender"], "Male")
         self.assertEqual(c.get("/dashboard").status_code, 200)
@@ -67,7 +70,8 @@ class EndToEndFlowTests(TestCase):
             data=json.dumps(
                 {
                     "fullName": "Another User",
-                    "phone": "98217464429",
+                    "email": "another@gmail.com",
+                    "phone": "8217464429",
                     "batch": "Developer Team",
                     "gender": "Female",
                     "password": "5678",
@@ -77,23 +81,34 @@ class EndToEndFlowTests(TestCase):
         )
         self.assertEqual(dup.status_code, 409)
 
-        # Login with phone number + 4-digit PIN
+        # Login with 10-digit phone number + 4-digit PIN
         c.post("/api/auth/logout")
-        login_res = c.post(
+        login_phone = c.post(
             "/api/auth/login",
-            data=json.dumps({"identifier": "+9198217464429", "password": "1234"}),
+            data=json.dumps({"identifier": "8217464429", "password": "1234"}),
             content_type="application/json",
         )
-        self.assertEqual(login_res.status_code, 200)
+        self.assertEqual(login_phone.status_code, 200)
         self.assertEqual(c.get("/dashboard").status_code, 200)
 
-        # Register second phone-only employee, draw, finalize, and spin without emails
+        # Login with email + 4-digit PIN
+        c.post("/api/auth/logout")
+        login_email = c.post(
+            "/api/auth/login",
+            data=json.dumps({"identifier": "Kuldeep@Gmail.com", "password": "1234"}),
+            content_type="application/json",
+        )
+        self.assertEqual(login_email.status_code, 200)
+        self.assertEqual(c.get("/dashboard").status_code, 200)
+
+        # Register second employee with Email + Phone + Batch + Gender + 4-digit PIN
         c2 = Client()
         res2 = c2.post(
             "/api/auth/register",
             data=json.dumps(
                 {
                     "fullName": "Priya Nair",
+                    "email": "priya@gmail.com",
                     "phone": "+919876543210",
                     "batch": "Company Staff",
                     "gender": "Female",

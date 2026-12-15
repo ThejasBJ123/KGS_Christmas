@@ -29,11 +29,16 @@
         <div id="reg-err" class="mb-5 hidden rounded-xl border border-crimson-600/30 bg-crimson-100 px-4 py-3 text-sm font-medium text-crimson-700"></div>
         <div id="reg-info" class="mb-5 hidden rounded-xl border border-forest-700/25 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-900"></div>
 
-        <!-- 5-Field Registration Form -->
+        <!-- Registration Form -->
         <form id="form-register" class="space-y-4">
           <div>
             <label for="reg-full-name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Full Name *</label>
             <input id="reg-full-name" name="fullName" type="text" autocomplete="name" required placeholder="Your full name" class="input-field" />
+          </div>
+
+          <div>
+            <label for="reg-email" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-forest-900">Email *</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="input-field" />
           </div>
 
           <div>
@@ -158,6 +163,7 @@
     try {
       const payload = {
         fullName: document.getElementById("reg-full-name").value,
+        email: document.getElementById("reg-email").value,
         phone: document.getElementById("reg-phone").value,
         batch,
         gender,

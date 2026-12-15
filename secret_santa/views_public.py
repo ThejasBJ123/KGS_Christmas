@@ -50,18 +50,20 @@ def _normalize_phone_digits(raw: str) -> str:
     return re.sub(r"\D", "", raw or "")
 
 
-def _find_employee_by_phone(raw_phone: str):
+def _find_employee_by_phone(raw_phone: str, registered_only: bool = False):
     cleaned = (raw_phone or "").strip()
     if not cleaned:
         return None
-    exact = Employee.objects.filter(phone=cleaned).first()
+    qs = Employee.objects.filter(is_registered=True) if registered_only else Employee.objects.all()
+    qs = qs.order_by("-is_registered", "-id")
+    exact = qs.filter(phone=cleaned).first()
     if exact:
         return exact
     digits = _normalize_phone_digits(cleaned)
     if len(digits) < 7:
         return None
     tail = digits[-10:] if len(digits) >= 10 else digits
-    for emp in Employee.objects.exclude(phone=""):
+    for emp in qs.exclude(phone=""):
         emp_digits = _normalize_phone_digits(emp.phone)
         if emp_digits == digits or (
             len(emp_digits) >= 10 and len(digits) >= 10 and emp_digits[-10:] == tail
@@ -178,15 +180,17 @@ def api_register(request):
     if confirm_password is not None and password != str(confirm_password).strip():
         return JsonResponse({"error": "Passwords do not match."}, status=400)
 
-    email_val = None
-    if raw_email:
-        try:
-            validate_email(raw_email)
-            email_val = raw_email
-        except ValidationError:
-            return JsonResponse(
-                {"error": "Please enter a valid email address."}, status=400
-            )
+    if not raw_email:
+        return JsonResponse(
+            {"error": "Please enter a valid email address."}, status=400
+        )
+    try:
+        validate_email(raw_email)
+        email_val = raw_email
+    except ValidationError:
+        return JsonResponse(
+            {"error": "Please enter a valid email address."}, status=400
+        )
 
     current_event = get_current_event()
     if not current_event or current_event.status == "COMPLETED":
@@ -198,9 +202,7 @@ def api_register(request):
         )
 
     existing_by_phone = _find_employee_by_phone(phone)
-    existing_by_email = (
-        Employee.objects.filter(email=email_val).first() if email_val else None
-    )
+    existing_by_email = Employee.objects.filter(email__iexact=email_val).first()
 
     if existing_by_phone and existing_by_phone.is_registered:
         return JsonResponse(
@@ -276,9 +278,11 @@ def api_register(request):
             "ok": True,
             "requiresVerification": False,
             "phone": emp.phone,
+            "email": emp.email or "",
             "user": {
                 "id": emp.id,
                 "fullName": emp.full_name,
+                "email": emp.email or "",
                 "phone": emp.phone,
                 "batch": emp.batch,
                 "gender": emp.gender,
@@ -435,9 +439,14 @@ def api_login(request):
         )
 
     if "@" in identifier:
-        emp = Employee.objects.filter(email=identifier.lower()).first()
+        emp = (
+            Employee.objects.filter(email__iexact=identifier, is_registered=True).first()
+            or Employee.objects.filter(email__iexact=identifier).first()
+        )
     else:
-        emp = _find_employee_by_phone(identifier)
+        emp = _find_employee_by_phone(identifier, registered_only=True) or _find_employee_by_phone(
+            identifier
+        )
 
     if not emp or not emp.is_registered or not emp.password_hash:
         return JsonResponse(
@@ -450,7 +459,11 @@ def api_login(request):
             status=403,
         )
 
-    if not verify_secret(password, emp.password_hash):
+    password_valid = verify_secret(password, emp.password_hash) or (
+        password != password.strip()
+        and verify_secret(password.strip(), emp.password_hash)
+    )
+    if not password_valid:
         return JsonResponse(
             {"error": "Invalid phone number/email or password."}, status=401
         )
@@ -570,17 +583,17 @@ def api_reset_password(request):
 
     email = str(data.get("email", "")).strip().lower()
     code = str(data.get("code", "")).strip()
-    new_password = str(data.get("newPassword", ""))
-    confirm_password = str(data.get("confirmPassword", ""))
+    new_password = str(data.get("newPassword", "")).strip()
+    confirm_password = str(data.get("confirmPassword", "")).strip()
 
-    if len(new_password) < 8:
+    if not re.fullmatch(r"\d{4}", new_password):
         return JsonResponse(
-            {"error": "Password must be at least 8 characters."}, status=400
+            {"error": "Password must be a 4-digit number (e.g. 1234)."}, status=400
         )
     if new_password != confirm_password:
         return JsonResponse({"error": "Passwords do not match."}, status=400)
 
-    emp = Employee.objects.filter(email=email).first()
+    emp = Employee.objects.filter(email__iexact=email).first()
     if (
         not emp
         or not emp.reset_token_hash
