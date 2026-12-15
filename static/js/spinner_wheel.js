@@ -38,6 +38,161 @@
     return name.length > maxLen ? name.slice(0, maxLen - 1) + "…" : name;
   }
 
+  function ensureBlastStyles() {
+    if (document.getElementById("kgs-blast-styles")) return;
+    const style = document.createElement("style");
+    style.id = "kgs-blast-styles";
+    style.textContent = `
+      @keyframes kgsBlastPopIn {
+        0% { opacity: 0; transform: scale(0.45) translateY(20px); }
+        65% { opacity: 1; transform: scale(1.05) translateY(-4px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes kgsBlastRing {
+        0% { opacity: 0.9; transform: scale(0.4); }
+        100% { opacity: 0; transform: scale(2.1); }
+      }
+      .kgs-blast-card {
+        animation: kgsBlastPopIn 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+      }
+      .kgs-blast-ring {
+        width: 16rem;
+        height: 16rem;
+        border: 4px solid #E8C868;
+        animation: kgsBlastRing 0.95s ease-out forwards;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function showRevealBlastPopup(recipient) {
+    if (!recipient) return;
+    ensureBlastStyles();
+    document.getElementById("kgs-spin-blast-modal")?.remove();
+
+    const batchVal = recipient.batch || recipient.department;
+    const genderVal = recipient.gender;
+    const detailsHtml =
+      batchVal || genderVal
+        ? `<div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-ivory/95">
+            ${batchVal ? `<span class="rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1">Batch: ${esc(batchVal)}</span>` : ""}
+            ${genderVal ? `<span class="rounded-full border border-gold-400/40 bg-forest-950/70 px-3 py-1">Gender: ${esc(genderVal)}</span>` : ""}
+          </div>`
+        : "";
+
+    const overlay = document.createElement("div");
+    overlay.id = "kgs-spin-blast-modal";
+    overlay.className =
+      "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm";
+    overlay.style.backgroundColor = "rgba(5, 27, 16, 0.78)";
+    overlay.innerHTML = `
+      <canvas id="kgs-blast-canvas" class="pointer-events-none fixed inset-0 h-full w-full"></canvas>
+      <div class="relative flex w-full max-w-md items-center justify-center">
+        <div aria-hidden="true" class="kgs-blast-ring pointer-events-none absolute rounded-full"></div>
+        <div class="kgs-blast-card relative w-full overflow-hidden rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 p-8 text-center text-white shadow-xl" style="box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 36px rgba(232,200,104,0.28);">
+          <div class="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-forest-950/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-300">
+            Secret Santa Revealed!
+          </div>
+          <div class="mt-5 text-xs uppercase tracking-[0.2em] text-ivory/75">You Are Secret Santa For</div>
+          <div class="text-gold-shimmer mt-3 font-serif text-4xl font-bold tracking-tight sm:text-5xl">${esc(recipient.fullName)}</div>
+          ${detailsHtml}
+          <div class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs text-ivory/85">
+            Keep it a joyful secret! (One spin per employee)
+          </div>
+          <div class="mt-7">
+            <button type="button" id="btn-close-blast-popup" class="btn-gold w-full py-3 text-sm font-bold shadow-lg">
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const canvas = document.getElementById("kgs-blast-canvas");
+    const ctx = canvas?.getContext("2d");
+    let animId = null;
+
+    if (canvas && ctx) {
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+
+      const COLORS = ["#E8C868", "#D4AF37", "#A62639", "#19633F", "#FAF8F3", "#6EE7B7"];
+      const particles = [];
+      const spawnBurst = (count, cx, cy, minSpeed, maxSpeed) => {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: 5 + Math.random() * 7,
+            color: COLORS[i % COLORS.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            alpha: 1,
+            gravity: 0.18 + Math.random() * 0.08,
+            drag: 0.985,
+          });
+        }
+      };
+
+      spawnBurst(140, canvas.width / 2, canvas.height / 2, 5, 18);
+      setTimeout(() => {
+        if (document.body.contains(overlay)) {
+          spawnBurst(90, canvas.width / 2, canvas.height * 0.42, 4, 15);
+        }
+      }, 280);
+
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.alpha -= 0.008;
+          if (p.alpha <= 0 || p.y > canvas.height + 40) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        }
+        if (particles.length > 0 && document.body.contains(overlay)) {
+          animId = requestAnimationFrame(tick);
+        }
+      };
+      animId = requestAnimationFrame(tick);
+    }
+
+    const closePopup = () => {
+      if (animId) cancelAnimationFrame(animId);
+      document.removeEventListener("keydown", onEsc);
+      overlay.remove();
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") closePopup();
+    };
+    document.addEventListener("keydown", onEsc);
+    document.getElementById("btn-close-blast-popup")?.addEventListener("click", closePopup);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closePopup();
+    });
+  }
+
   function calcCountdown(iso) {
     const diff = new Date(iso).getTime() - Date.now();
     if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, done: true };
@@ -235,6 +390,7 @@
             state.revealedAt = data.revealedAt;
             state.recipient = data.recipient;
             render();
+            showRevealBlastPopup(data.recipient);
           }, 4800);
         } catch {
           spinning = false;
