@@ -44,8 +44,8 @@ class Command(BaseCommand):
                 registration_open_at=datetime.fromisoformat("2026-12-01T09:00:00+05:30"),
                 registration_close_at=datetime.fromisoformat("2026-12-20T18:00:00+05:30"),
                 celebration_at=datetime.fromisoformat("2026-12-24T16:30:00+05:30"),
-                venue="KGS Grand Atrium, 4th Floor, Bengaluru HQ",
-                budget_guidance="INR 500 – INR 1,000 (thoughtful, workplace-friendly gifts)",
+                venue="KGS Office",
+                budget_guidance="Min INR 300 (thoughtful, workplace-friendly gifts)",
                 instructions=(
                     "1. Register with your details.\n"
                     "2. Verify your email address.\n"
