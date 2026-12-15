@@ -18,6 +18,7 @@ urlpatterns = [
     opt_path("admin/login", views_public.admin_login_page_view, "admin_login"),
     opt_path("admin", views_admin.admin_portal_view, "admin_portal"),
     # Public & Auth APIs
+    opt_path("health", views_public.api_health, "health"),
     opt_path("api/events/current", views_public.api_events_current, "api_events_current"),
     opt_path("api/auth/register", views_public.api_register, "api_register"),
     opt_path("api/auth/verify-email", views_public.api_verify_email, "api_verify_email"),

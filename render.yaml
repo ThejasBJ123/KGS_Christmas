@@ -9,6 +9,7 @@ services:
     name: kgs-secret-santa
     runtime: python
     plan: free
+    healthCheckPath: /health
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate && python manage.py seed_data
     startCommand: gunicorn kgs_santa.wsgi:application
     envVars:

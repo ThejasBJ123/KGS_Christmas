@@ -1,0 +1,13 @@
+name: Keep Render App Warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping KGS Secret Santa health endpoint
+        run: curl -fsSL --max-time 60 https://kgs-secret-santa.onrender.com/health

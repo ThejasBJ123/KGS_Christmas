@@ -552,6 +552,11 @@ def api_admin_login(request):
 
 
 @require_GET
+def api_health(request):
+    return JsonResponse({"ok": True})
+
+
+@require_GET
 def api_events_current(request):
     event = get_current_event()
     if not event:

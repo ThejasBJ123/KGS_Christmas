@@ -13,6 +13,7 @@ class EndToEndFlowTests(TestCase):
 
     def test_public_pages_and_auth_guards(self):
         c = Client()
+        self.assertEqual(c.get("/health").status_code, 200)
         self.assertEqual(c.get("/").status_code, 200)
         self.assertEqual(c.get("/register").status_code, 200)
         self.assertEqual(c.get("/login").status_code, 200)
