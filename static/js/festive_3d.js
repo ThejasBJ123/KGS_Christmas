@@ -31,7 +31,7 @@ if (container) {
     scene.fog = new THREE.FogExp2(0x102425, 0.026);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 1.45, 11.4);
+    camera.position.set(0, 1.8, 12.4);
 
     // Soft circular radial texture for realistic 3D bokeh snow & golden light orbs
     function createSoftParticleTexture(innerColor, midColor) {
@@ -73,8 +73,8 @@ if (container) {
     const updateLayout = (w) => {
       const isMobile = w < 640;
       const isTablet = w >= 640 && w < 1024;
-      villageGroup.scale.setScalar(isMobile ? 0.62 : isTablet ? 0.84 : 1.0);
-      villageGroup.position.y = isMobile ? -0.45 : -0.15;
+      villageGroup.scale.setScalar(isMobile ? 0.56 : isTablet ? 0.74 : 0.86);
+      villageGroup.position.y = isMobile ? -1.4 : isTablet ? -1.28 : -1.18;
     };
     updateLayout(width);
     scene.add(villageGroup);
@@ -356,11 +356,11 @@ if (container) {
       villageGroup.add(orb);
     });
 
-    // Floating 3D Snowflakes & Sky Star Ornaments (upper right sky accent like reference)
+    // Floating 3D Snowflakes & Sky Star Ornaments (clear to the right of centered hero text)
     const skyStars = [];
     const starSpecs = [
-      { pos: new THREE.Vector3(4.35, 1.95, 0.4), scale: 0.36, mat: goldMat, phase: 0 },
-      { pos: new THREE.Vector3(4.85, 1.25, 0.8), scale: 0.24, mat: crimsonOrbMat, phase: 1.8 },
+      { pos: new THREE.Vector3(5.35, 2.35, 0.4), scale: 0.34, mat: goldMat, phase: 0 },
+      { pos: new THREE.Vector3(5.85, 1.55, 0.8), scale: 0.22, mat: crimsonOrbMat, phase: 1.8 },
     ];
     starSpecs.forEach((sp) => {
       const g = new THREE.Group();
@@ -487,10 +487,10 @@ if (container) {
         snowMid.pts.position.x = -smoothPointerX * 0.22;
       }
 
-      // Interactive camera orbit across the winter village
+      // Interactive camera orbit across the winter village (keeps upper sky clear for text)
       camera.position.x = smoothPointerX * 0.85;
-      camera.position.y = 1.45 - smoothPointerY * 0.32;
-      camera.lookAt(0, -0.35, 0);
+      camera.position.y = 1.8 - smoothPointerY * 0.28;
+      camera.lookAt(0, 0.35, 0);
       renderer.render(scene, camera);
       requestAnimationFrame(renderFrame);
     };
