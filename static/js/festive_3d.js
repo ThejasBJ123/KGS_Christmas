@@ -70,13 +70,18 @@ if (container) {
     scene.add(rightWindowGlow);
 
     const villageGroup = new THREE.Group();
-    const updateLayout = (w) => {
-      const isMobile = w < 640;
-      const isTablet = w >= 640 && w < 1024;
-      villageGroup.scale.setScalar(isMobile ? 0.56 : isTablet ? 0.74 : 0.86);
-      villageGroup.position.y = isMobile ? -1.4 : isTablet ? -1.28 : -1.18;
+    const updateLayout = (w, h) => {
+      const safeH = h || 620;
+      const aspect = w / safeH;
+      const halfFovRad = THREE.MathUtils.degToRad(21);
+      const visibleHalfW = Math.tan(halfFovRad) * camera.position.z * aspect;
+      const fitScale = (visibleHalfW * 0.94) / 5.5;
+      const maxScale = w < 640 ? 0.68 : w < 1024 ? 0.78 : 0.86;
+      const finalScale = Math.max(0.38, Math.min(maxScale, fitScale));
+      villageGroup.scale.setScalar(finalScale);
+      villageGroup.position.y = w < 640 ? -1.48 : w < 1024 ? -1.3 : -1.18;
     };
-    updateLayout(width);
+    updateLayout(width, height);
     scene.add(villageGroup);
 
     // Shared Materials
@@ -441,7 +446,7 @@ if (container) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      updateLayout(w);
+      updateLayout(w, h);
     });
     resizeObserver.observe(container);
 

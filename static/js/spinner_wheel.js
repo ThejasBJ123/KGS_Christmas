@@ -287,13 +287,13 @@
       if (state.spinner?.reason === "COUNTDOWN" && state.spinner?.unlockAt) {
         const cd = calcCountdown(state.spinner.unlockAt);
         overlayHtml = `
-          <div class="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-full bg-forest-950/85 p-6 text-center text-white backdrop-blur-sm">
-            <div class="text-xs font-bold uppercase tracking-[0.2em] text-gold-300">Spinner Unlocks In</div>
-            <div class="mt-3 grid grid-cols-4 gap-2" id="spinner-cd-grid">
-              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2.5 py-1.5"><div id="scd-d" class="font-mono text-lg font-bold">${String(cd.days).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">D</div></div>
-              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2.5 py-1.5"><div id="scd-h" class="font-mono text-lg font-bold">${String(cd.hours).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">H</div></div>
-              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2.5 py-1.5"><div id="scd-m" class="font-mono text-lg font-bold">${String(cd.minutes).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">M</div></div>
-              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2.5 py-1.5"><div id="scd-s" class="font-mono text-lg font-bold">${String(cd.seconds).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">S</div></div>
+          <div class="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-full bg-forest-950/85 p-3 text-center text-white backdrop-blur-sm">
+            <div class="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">Spinner Unlocks In</div>
+            <div class="mt-3 grid grid-cols-4 gap-1.5" id="spinner-cd-grid">
+              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2 py-1.5"><div id="scd-d" class="font-mono text-base font-bold">${String(cd.days).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">D</div></div>
+              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2 py-1.5"><div id="scd-h" class="font-mono text-base font-bold">${String(cd.hours).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">H</div></div>
+              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2 py-1.5"><div id="scd-m" class="font-mono text-base font-bold">${String(cd.minutes).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">M</div></div>
+              <div class="rounded-lg border border-gold-400/40 bg-forest-900/90 px-2 py-1.5"><div id="scd-s" class="font-mono text-base font-bold">${String(cd.seconds).padStart(2, "0")}</div><div class="text-[10px] text-gold-300">S</div></div>
             </div>
           </div>`;
       } else {
@@ -323,7 +323,7 @@
           <div aria-hidden="true" class="relative z-20 -mb-4 flex h-10 w-10 items-center justify-center">
             <div class="h-0 w-0 border-x-[14px] border-t-[24px] border-x-transparent border-t-crimson-600 drop-shadow-[0_3px_4px_rgba(0,0,0,0.45)]"></div>
           </div>
-          <div class="relative h-80 w-80 sm:h-96 sm:w-96">
+          <div class="relative" style="width: clamp(235px, 74vw, 384px); height: clamp(235px, 74vw, 384px);">
             <div id="wheel-disc" class="h-full w-full rounded-full border-4 border-gold-400 shadow-[0_18px_45px_rgba(5,27,16,0.35)]" style="transform: rotate(${rotation}deg);">
               <svg viewBox="0 0 360 360" class="h-full w-full rounded-full">
                 ${wedgesSvg}
