@@ -4,9 +4,10 @@
 {% block title %}Employee Portal | KGS Secret Santa 2026{% endblock %}
 
 {% block body %}
-<div class="min-h-screen bg-ivory">
+<div class="auth-festive-stage min-h-screen flex flex-col">
+  {% include "partials/auth_backdrop.html" %}
   <!-- Top Portal Bar -->
-  <header class="border-b border-gold-400/30 bg-forest-950 text-ivory">
+  <header class="relative z-40 border-b border-gold-400/30 bg-forest-950/95 text-ivory backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
       <a href="/" class="flex items-center gap-2.5 transition hover:opacity-90 sm:gap-3" style="min-width: 0;">
         {% include "partials/logo.html" with logo_class="h-9 w-auto" %}
@@ -32,15 +33,32 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+  <style>
+    .dash-card-1 { animation: authCardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .dash-card-2 { animation: authCardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+    .dash-card-3 { animation: authCardReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+    .dash-tile-hover {
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+    .dash-tile-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(5, 27, 16, 0.08);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dash-card-1, .dash-card-2, .dash-card-3 { animation: none !important; }
+      .dash-tile-hover:hover { transform: none; }
+    }
+  </style>
+
+  <main class="relative z-10 mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 lg:px-8">
     <!-- Welcome Banner -->
-    <section class="rounded-2xl bg-gradient-to-r from-forest-950 via-forest-900 to-forest-800 p-6 text-ivory shadow-sm sm:p-8">
+    <section class="dash-card-1 rounded-2xl border border-gold-400/35 bg-gradient-to-r from-forest-950 via-forest-900 to-forest-800 p-6 text-ivory shadow-lg sm:p-8">
       <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div>
           <div class="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-forest-950/60 px-3 py-1 text-xs font-semibold text-gold-300">
-            Welcome back, {{ employee.full_name }}
+            ✦ Welcome back, {{ employee.full_name }}
           </div>
-          <h1 class="mt-3 font-serif text-3xl font-bold text-white">
+          <h1 class="text-gold-shimmer mt-3 font-serif text-3xl font-bold">
             Your Secret Santa Spin Hub
           </h1>
           <p class="mt-1.5 text-sm text-ivory/80">
@@ -62,7 +80,7 @@
     </section>
 
     <!-- Private My Secret Santa Spinner Section -->
-    <section class="overflow-hidden rounded-2xl border-2 border-gold-400/50 bg-white shadow-md">
+    <section class="dash-card-2 overflow-hidden rounded-2xl border-2 border-gold-400/50 bg-white shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-forest-900 px-4 py-4 text-white sm:px-6">
         <h2 class="font-serif text-xl font-bold">My Secret Santa</h2>
         <span class="rounded-full bg-forest-950/70 px-3 py-1 text-xs font-semibold text-gold-300">
@@ -77,18 +95,18 @@
 
     {% if event %}
     <!-- Event Details -->
-    <section class="festive-card p-6">
+    <section class="dash-card-3 festive-card p-6">
       <h2 class="font-serif text-xl font-bold text-forest-950">Event Details & Instructions</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-3">
-        <div class="rounded-xl bg-forest-50 p-4">
+        <div class="dash-tile-hover rounded-xl bg-forest-50 p-4">
           <div class="text-xs font-semibold uppercase text-forest-700">Celebration</div>
           <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.celebration_at|date:"d M Y, g:i A" }}</div>
         </div>
-        <div class="rounded-xl bg-forest-50 p-4">
+        <div class="dash-tile-hover rounded-xl bg-forest-50 p-4">
           <div class="text-xs font-semibold uppercase text-forest-700">Venue</div>
           <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.venue }}</div>
         </div>
-        <div class="rounded-xl bg-forest-50 p-4">
+        <div class="dash-tile-hover rounded-xl bg-forest-50 p-4">
           <div class="text-xs font-semibold uppercase text-forest-700">Budget Guidance</div>
           <div class="mt-0.5 text-sm font-bold text-forest-950">{{ event.budget_guidance|default:"As announced by coordinator" }}</div>
         </div>
@@ -109,5 +127,6 @@
     window.location.href = "/login";
   });
 </script>
+<script src="{% static 'js/auth_snow.js' %}"></script>
 <script src="{% static 'js/spinner_wheel.js' %}"></script>
 {% endblock %}

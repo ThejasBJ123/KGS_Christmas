@@ -52,6 +52,38 @@
         0% { opacity: 0.9; transform: scale(0.4); }
         100% { opacity: 0; transform: scale(2.1); }
       }
+      @keyframes kgsPointerBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes kgsWheelHalo {
+        0%, 100% { box-shadow: 0 18px 45px rgba(5, 27, 16, 0.35), 0 0 22px rgba(212, 175, 55, 0.25); }
+        50% { box-shadow: 0 18px 45px rgba(5, 27, 16, 0.35), 0 0 42px rgba(232, 200, 104, 0.55); }
+      }
+      @keyframes kgsSpinBtnGlow {
+        0%, 100% { box-shadow: 0 10px 26px rgba(212, 175, 55, 0.35); transform: translateY(0); }
+        50% { box-shadow: 0 14px 36px rgba(232, 200, 104, 0.6); transform: translateY(-2px); }
+      }
+      @keyframes kgsBulbBlink {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+      }
+      .kgs-wheel-pointer {
+        animation: kgsPointerBounce 1.6s ease-in-out infinite;
+      }
+      .kgs-wheel-halo {
+        animation: kgsWheelHalo 3s ease-in-out infinite;
+      }
+      .kgs-spin-btn-pulse {
+        animation: kgsSpinBtnGlow 2.2s ease-in-out infinite;
+      }
+      .kgs-bulb-even { animation: kgsBulbBlink 1.3s ease-in-out infinite; }
+      .kgs-bulb-odd { animation: kgsBulbBlink 1.3s ease-in-out 0.65s infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .kgs-wheel-pointer, .kgs-wheel-halo, .kgs-spin-btn-pulse, .kgs-bulb-even, .kgs-bulb-odd {
+          animation: none !important;
+        }
+      }
       .kgs-blast-card {
         animation: kgsBlastPopIn 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
       }
@@ -220,6 +252,7 @@
   }
 
   function render() {
+    ensureBlastStyles();
     if (countdownTimer) {
       clearInterval(countdownTimer);
       countdownTimer = null;
@@ -282,6 +315,15 @@
             })
             .join("");
 
+    const rimBulbsSvg = Array.from({ length: 16 }, (_, i) => {
+      const ang = ((i * 360) / 16 - 90) * (Math.PI / 180);
+      const bx = 180 + Math.cos(ang) * 172;
+      const by = 180 + Math.sin(ang) * 172;
+      const fill = i % 2 === 0 ? "#FFF3B0" : "#FF6B6B";
+      const cls = i % 2 === 0 ? "kgs-bulb-even" : "kgs-bulb-odd";
+      return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="${fill}" class="${cls}" />`;
+    }).join("");
+
     let overlayHtml = "";
     if (!state.spinner?.unlocked) {
       if (state.spinner?.reason === "COUNTDOWN" && state.spinner?.unlockAt) {
@@ -307,7 +349,7 @@
 
     const controlsHtml =
       state.spinner?.unlocked && state.assigned
-        ? `<button type="button" id="btn-spin-now" class="btn-gold px-8 py-3.5 text-base shadow-[0_10px_28px_rgba(212,175,55,0.35)] transition hover:scale-105">
+        ? `<button type="button" id="btn-spin-now" class="btn-gold kgs-spin-btn-pulse px-8 py-3.5 text-base transition hover:scale-105">
             SPIN THE WHEEL
           </button>
           <p class="max-w-md text-xs text-forest-900/70">
@@ -320,13 +362,14 @@
       <div class="flex flex-col items-center py-4">
         <div id="spinner-err" class="mb-4 hidden w-full max-w-md rounded-xl border border-crimson-600/30 bg-crimson-100 px-4 py-3 text-center text-sm font-medium text-crimson-700"></div>
         <div class="relative flex flex-col items-center">
-          <div aria-hidden="true" class="relative z-20 -mb-4 flex h-10 w-10 items-center justify-center">
+          <div aria-hidden="true" class="kgs-wheel-pointer relative z-20 -mb-4 flex h-10 w-10 items-center justify-center">
             <div class="h-0 w-0 border-x-[14px] border-t-[24px] border-x-transparent border-t-crimson-600 drop-shadow-[0_3px_4px_rgba(0,0,0,0.45)]"></div>
           </div>
           <div class="relative" style="width: clamp(235px, 74vw, 384px); height: clamp(235px, 74vw, 384px);">
-            <div id="wheel-disc" class="h-full w-full rounded-full border-4 border-gold-400 shadow-[0_18px_45px_rgba(5,27,16,0.35)]" style="transform: rotate(${rotation}deg);">
+            <div id="wheel-disc" class="kgs-wheel-halo h-full w-full rounded-full border-4 border-gold-400" style="transform: rotate(${rotation}deg);">
               <svg viewBox="0 0 360 360" class="h-full w-full rounded-full">
                 ${wedgesSvg}
+                ${rimBulbsSvg}
                 <circle cx="180" cy="180" r="28" fill="#051B10" stroke="#E8C868" stroke-width="4" />
                 <text x="180" y="184" fill="#E8C868" font-size="11" font-weight="800" text-anchor="middle">KGS</text>
               </svg>
