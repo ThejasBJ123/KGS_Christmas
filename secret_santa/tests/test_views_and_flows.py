@@ -331,6 +331,19 @@ class EndToEndFlowTests(TestCase):
         self.assertEqual(imp.status_code, 200)
         self.assertEqual(imp.json()["imported"], 1)
 
+        # Admin portal hides Secret Partner columns by default and renders Show/Hide buttons
+        admin_html = adm.get("/admin").content.decode("utf-8")
+        self.assertIn('id="th-emp-partner" class="hidden', admin_html)
+        self.assertIn('id="th-rep-partner" class="hidden', admin_html)
+        self.assertIn('id="btn-toggle-emp-partners"', admin_html)
+        self.assertIn('id="btn-toggle-report-partners"', admin_html)
+
+        # Row Delete endpoint deletes an individual employee cleanly
+        ravi_id = adm.get("/api/admin/employees?q=ravi@example.com").json()["employees"][0]["id"]
+        del_res = adm.delete(f"/api/admin/employees/{ravi_id}")
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(len(adm.get("/api/admin/employees?q=ravi@example.com").json()["employees"]), 0)
+
         # Duplicate email edit returns 409 instead of 500
         thejas_id = next(e["id"] for e in by_phone if e["fullName"] == "Thejas Bj")
         dup_patch = adm.patch(

@@ -26,6 +26,30 @@
   let emailLogs = [];
   let editingEmp = null;
   let editGiverId = "";
+  let showSecretPartners = false;
+
+  function syncPartnerVisibilityUI() {
+    const label = showSecretPartners
+      ? "Hide Secret Partners"
+      : "Show Secret Partners";
+    const repBtn = document.getElementById("btn-toggle-report-partners");
+    const empBtn = document.getElementById("btn-toggle-emp-partners");
+    if (repBtn) repBtn.textContent = label;
+    if (empBtn) empBtn.textContent = label;
+
+    document
+      .getElementById("th-rep-partner")
+      ?.classList.toggle("hidden", !showSecretPartners);
+    document
+      .getElementById("th-emp-partner")
+      ?.classList.toggle("hidden", !showSecretPartners);
+    document.querySelectorAll(".col-rep-partner").forEach((el) => {
+      el.classList.toggle("hidden", !showSecretPartners);
+    });
+    document.querySelectorAll(".col-emp-partner").forEach((el) => {
+      el.classList.toggle("hidden", !showSecretPartners);
+    });
+  }
 
   function esc(val) {
     return String(val ?? "")
@@ -183,7 +207,7 @@
     const tbody = document.getElementById("report-table-body");
     if (tbody) {
       if (assignments.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-forest-900/60">No Secret Santa partners assigned yet. Go to <strong>2. Employee Details</strong> and click <strong>Auto-Assign Secret Partners</strong>.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${showSecretPartners ? 5 : 4}" class="px-4 py-8 text-center text-sm text-forest-900/60">No Secret Santa partners assigned yet. Go to <strong>2. Employee Details</strong> and click <strong>Auto-Assign Secret Partners</strong>.</td></tr>`;
       } else {
         tbody.innerHTML = assignments
           .map(
@@ -194,7 +218,7 @@
                 <div class="font-semibold text-forest-950">${esc(row.giver.fullName)}</div>
                 <div class="text-xs text-forest-900/65">${esc(row.giver.employeeCode)} • ${esc(row.giver.batch || row.giver.department)}${row.giver.gender ? ` • ${esc(row.giver.gender)}` : ""}</div>
               </td>
-              <td class="px-4 py-3">
+              <td class="col-rep-partner ${showSecretPartners ? "" : "hidden "}px-4 py-3">
                 <div class="font-semibold text-forest-900">${esc(row.recipient.fullName)}</div>
                 <div class="text-xs text-forest-900/65">${esc(row.recipient.employeeCode)} • ${esc(row.recipient.batch || row.recipient.department)}${row.recipient.gender ? ` • ${esc(row.recipient.gender)}` : ""}</div>
               </td>
@@ -253,6 +277,7 @@
           .join("");
       }
     }
+    syncPartnerVisibilityUI();
   }
 
   function renderEmployeesTab() {
@@ -303,7 +328,7 @@
     const tbody = document.getElementById("employees-table-body");
     if (tbody) {
       if (employees.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-forest-900/60">No employees match your filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${showSecretPartners ? 6 : 5}" class="px-4 py-8 text-center text-sm text-forest-900/60">No employees match your filter.</td></tr>`;
       } else {
         tbody.innerHTML = employees
           .map((emp) => {
@@ -335,11 +360,16 @@
                     ${emp.isRegistered ? (emp.emailVerifiedAt ? "Verified" : "Unverified") : "Allowlisted"}
                   </span>
                 </td>
-                <td class="px-4 py-3">${partnerHtml}</td>
+                <td class="col-emp-partner ${showSecretPartners ? "" : "hidden "}px-4 py-3">${partnerHtml}</td>
                 <td class="px-4 py-3 text-right">
-                  <button type="button" data-edit-emp-id="${emp.id}" class="rounded-lg border border-forest-900/15 px-2.5 py-1 text-xs font-semibold text-forest-900 hover:bg-forest-50">
-                    Edit Details
-                  </button>
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-edit-emp-id="${emp.id}" class="rounded-lg border border-forest-900/15 px-2.5 py-1 text-xs font-semibold text-forest-900 hover:bg-forest-50">
+                      Edit Details
+                    </button>
+                    <button type="button" data-delete-emp-id="${emp.id}" class="rounded-lg border border-crimson-600/30 bg-crimson-100 px-2.5 py-1 text-xs font-semibold text-crimson-700 transition hover:bg-crimson-100/80">
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>`;
           })
@@ -358,8 +388,33 @@
             if (emp) openEditEmployeeModal(emp);
           });
         });
+
+        tbody.querySelectorAll("[data-delete-emp-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) =>
+            withBusy(e.currentTarget, async () => {
+              const id = Number(btn.getAttribute("data-delete-emp-id"));
+              const emp = employees.find((item) => item.id === id);
+              if (!emp) return;
+              if (
+                !window.confirm(
+                  `Delete employee ${emp.fullName} (${emp.employeeCode})?`
+                )
+              ) {
+                return;
+              }
+              const res = await window.kgsApiFetch(`/api/admin/employees/${emp.id}`, {
+                method: "DELETE",
+              });
+              const data = await res.json();
+              if (!res.ok) return showBanner("err", data.error || "Delete failed.");
+              showBanner("ok", data.message || "Employee deleted.");
+              await refreshAll();
+            })
+          );
+        });
       }
     }
+    syncPartnerVisibilityUI();
 
     const pageLbl = document.getElementById("emp-page-label");
     if (pageLbl) pageLbl.textContent = `Page ${empPage} of ${empTotalPages}`;
@@ -524,6 +579,17 @@
     activeTab = "employees";
     renderActiveTab();
   });
+
+  const togglePartnerColumn = () => {
+    showSecretPartners = !showSecretPartners;
+    renderActiveTab();
+  };
+  document
+    .getElementById("btn-toggle-report-partners")
+    ?.addEventListener("click", togglePartnerColumn);
+  document
+    .getElementById("btn-toggle-emp-partners")
+    ?.addEventListener("click", togglePartnerColumn);
 
   document.getElementById("btn-admin-logout")?.addEventListener("click", async () => {
     await window.kgsApiFetch("/api/auth/logout", { method: "POST" });

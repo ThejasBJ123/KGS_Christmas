@@ -132,12 +132,15 @@
 
       <!-- Full Assignment & Spin Report Table -->
       <div class="festive-card overflow-hidden">
-        <div class="flex items-center justify-between border-b border-forest-900/10 px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-forest-900/10 px-6 py-4">
           <div>
             <h2 class="font-serif text-xl font-bold text-forest-950">Live Assignment & Spin Report</h2>
             <p class="text-xs text-forest-900/65">Complete overview of all Secret Santa pairs, spin reveals, and status.</p>
           </div>
-          <button type="button" id="btn-retry-emails" class="btn-secondary hidden px-3 py-1.5 text-xs">Retry Failed Emails</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-toggle-report-partners" class="btn-secondary px-3 py-1.5 text-xs">Show Secret Partners</button>
+            <button type="button" id="btn-retry-emails" class="btn-secondary hidden px-3 py-1.5 text-xs">Retry Failed Emails</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
@@ -145,7 +148,7 @@
               <tr>
                 <th class="px-4 py-3">Draw #</th>
                 <th class="px-4 py-3">Employee</th>
-                <th class="px-4 py-3">Assigned Secret Partner</th>
+                <th id="th-rep-partner" class="hidden px-4 py-3">Assigned Secret Partner</th>
                 <th class="px-4 py-3">Draw Status</th>
                 <th class="px-4 py-3">Spin Status</th>
               </tr>
@@ -186,6 +189,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="btn-toggle-emp-partners" class="btn-secondary">Show Secret Partners</button>
           <button type="button" id="btn-auto-assign" class="btn-gold">Auto-Assign Secret Partners</button>
           <button type="button" id="btn-spin-again" class="btn-gold hidden">Spin Again</button>
           <button type="button" id="btn-finalize-bar" class="btn-gold hidden">Finalize & Enable Spin</button>
@@ -237,7 +241,7 @@
                 <th class="px-4 py-3">Employee Name</th>
                 <th class="px-4 py-3">Batch / Team</th>
                 <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Secret Partner Name</th>
+                <th id="th-emp-partner" class="hidden px-4 py-3">Secret Partner Name</th>
                 <th class="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -412,5 +416,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/admin_portal.js' %}"></script>
+<script src="{% static 'js/admin_portal.js' %}?v=4"></script>
 {% endblock %}
