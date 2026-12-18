@@ -27,31 +27,36 @@
     { passive: true }
   );
 
-  const count = 95;
+  const count = 105;
   const particles = Array.from({ length: count }, (_, idx) => {
-    const isGold = idx % 5 === 0;
+    const tone = idx % 6 === 0 ? "cyan" : idx % 5 === 0 ? "gold" : idx % 9 === 0 ? "rose" : "snow";
     const depth = 0.4 + Math.random() * 0.9;
     return {
       x: Math.random() * w,
       y: Math.random() * h,
-      r: isGold ? 1.8 + Math.random() * 2.2 : 1.4 + depth * 2.6,
-      vy: (0.45 + depth * 0.95) * (isGold ? 0.55 : 1),
+      r: tone === "snow" ? 1.4 + depth * 2.5 : 2 + Math.random() * 2.4,
+      vy: (0.45 + depth * 0.95) * (tone === "snow" ? 1 : 0.6),
       vx: (Math.random() - 0.5) * 0.35,
       phase: Math.random() * Math.PI * 2,
-      alpha: isGold ? 0.45 + Math.random() * 0.45 : 0.3 + depth * 0.5,
+      alpha: tone === "snow" ? 0.3 + depth * 0.5 : 0.45 + Math.random() * 0.45,
       depth,
-      isGold,
+      tone,
     };
   });
+
+  function colorFor(tone, a) {
+    if (tone === "cyan") return `rgba(94, 234, 212, ${a})`;
+    if (tone === "gold") return `rgba(253, 230, 138, ${a})`;
+    if (tone === "rose") return `rgba(251, 113, 133, ${a})`;
+    return `rgba(244, 246, 255, ${a})`;
+  }
 
   function drawStatic() {
     ctx.clearRect(0, 0, w, h);
     particles.forEach((p) => {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.isGold
-        ? `rgba(232, 200, 104, ${p.alpha})`
-        : `rgba(250, 248, 243, ${p.alpha})`;
+      ctx.fillStyle = colorFor(p.tone, p.alpha.toFixed(2));
       ctx.fill();
     });
   }
@@ -76,14 +81,13 @@
       if (p.x > w + 10) p.x = -10;
       if (p.x < -10) p.x = w + 10;
 
-      const glowAlpha = p.isGold
-        ? p.alpha * (0.65 + 0.35 * Math.sin(t * 2.5 + p.phase))
-        : p.alpha;
+      const glowAlpha =
+        p.tone !== "snow"
+          ? p.alpha * (0.65 + 0.35 * Math.sin(t * 2.5 + p.phase))
+          : p.alpha;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.isGold
-        ? `rgba(232, 200, 104, ${glowAlpha.toFixed(2)})`
-        : `rgba(250, 248, 243, ${glowAlpha.toFixed(2)})`;
+      ctx.fillStyle = colorFor(p.tone, glowAlpha.toFixed(2));
       ctx.fill();
     }
     requestAnimationFrame(tick);

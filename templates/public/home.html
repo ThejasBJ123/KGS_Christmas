@@ -46,38 +46,40 @@
     }
   }
   .village-hero-bg {
-    background: radial-gradient(circle at 50% 22%, rgba(232, 200, 104, 0.14), transparent 52%),
-      linear-gradient(180deg, #12292b 0%, #0d2022 55%, #09181a 100%);
+    background:
+      radial-gradient(circle at 22% 18%, rgba(94, 234, 212, 0.16), transparent 46%),
+      radial-gradient(circle at 78% 22%, rgba(168, 85, 247, 0.18), transparent 48%),
+      linear-gradient(180deg, #090b1a 0%, #151034 55%, #0c2238 100%);
   }
   .village-snow-ledge {
     height: 16px;
-    background: linear-gradient(180deg, #faf8f3 0%, #e8e4da 100%);
-    box-shadow: 0 -8px 28px rgba(250, 248, 243, 0.24), 0 6px 24px rgba(0, 0, 0, 0.45);
+    background: linear-gradient(180deg, #f3f5ff 0%, #d8e1fa 100%);
+    box-shadow: 0 -8px 28px rgba(94, 234, 212, 0.25), 0 6px 24px rgba(0, 0, 0, 0.55);
   }
   .charcoal-showcase-bg {
-    background: radial-gradient(circle at 50% 0%, rgba(25, 99, 63, 0.14), transparent 55%),
-      #10171a;
+    background: radial-gradient(circle at 50% 0%, rgba(109, 40, 217, 0.18), transparent 55%),
+      #090b1a;
   }
   .showcase-gold-frame {
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    background: rgba(16, 23, 26, 0.72);
+    border: 1px solid rgba(94, 234, 212, 0.28);
+    background: rgba(15, 16, 40, 0.78);
   }
   .showcase-card-surface {
-    background: linear-gradient(180deg, rgba(24, 37, 38, 0.85) 0%, rgba(13, 22, 24, 0.94) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.24);
+    background: linear-gradient(180deg, rgba(27, 16, 53, 0.88) 0%, rgba(9, 11, 26, 0.96) 100%);
+    border: 1px solid rgba(94, 234, 212, 0.26);
   }
   .pill-crimson {
-    background: linear-gradient(135deg, #c0413f, #9e2831);
+    background: linear-gradient(135deg, #e11d48, #9f1239);
     color: #ffffff;
   }
   .pill-teal {
-    background: linear-gradient(135deg, #1b4d4a, #103533);
-    color: #e6f2ef;
-    border: 1px solid rgba(110, 231, 183, 0.24);
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    color: #ecfeff;
+    border: 1px solid rgba(94, 234, 212, 0.35);
   }
   .pill-sand {
-    background: linear-gradient(135deg, #e5c384, #cfa357);
-    color: #0b2417;
+    background: linear-gradient(135deg, #fde68a, #5eead4);
+    color: #090b1a;
   }
   @keyframes snowDriftCss {
     0% { transform: translate3d(0, -10%, 0); opacity: 0; }
@@ -180,6 +182,9 @@
 
   <!-- Top Winter Village 3D Hero Stage -->
   <section class="village-hero-bg village-hero-stage relative flex flex-col justify-between overflow-hidden text-ivory">
+    <!-- Animated Northern Lights Aurora Ribbon -->
+    <div aria-hidden="true" class="aurora-ribbon" style="top: 6%; z-index: 0;"></div>
+
     <!-- WebGL 3D Christmas Village + Multi-Layer 3D Snowfall -->
     <div id="festive-3d-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden"></div>
 

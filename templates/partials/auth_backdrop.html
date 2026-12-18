@@ -2,12 +2,14 @@
   .auth-festive-stage {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 18%, rgba(232, 200, 104, 0.14), transparent 52%),
-      linear-gradient(180deg, #12292b 0%, #0c1f21 58%, #081517 100%);
+    background:
+      radial-gradient(circle at 18% 20%, rgba(94, 234, 212, 0.16), transparent 46%),
+      radial-gradient(circle at 82% 24%, rgba(168, 85, 247, 0.18), transparent 48%),
+      linear-gradient(180deg, #090b1a 0%, #151034 56%, #0c1b2e 100%);
   }
   @keyframes authAuraFloat {
     0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+    50% { transform: translate3d(20px, -18px, 0) scale(1.08); }
   }
   @keyframes authCardReveal {
     0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.96); }
@@ -19,24 +21,24 @@
   }
   @keyframes authStarTwinkle {
     0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
-    50% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+    50% { opacity: 1; transform: scale(1.22) rotate(14deg); }
   }
   .auth-aura-orb {
     position: absolute;
     border-radius: 9999px;
     pointer-events: none;
-    filter: blur(48px);
+    filter: blur(52px);
     animation: authAuraFloat 9s ease-in-out infinite;
   }
   .auth-sky-star {
     position: absolute;
-    color: #e8c868;
+    color: #5eead4;
     pointer-events: none;
     animation: authStarTwinkle 3.2s ease-in-out infinite;
   }
   .auth-card-enter {
     animation: authCardReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.28);
+    box-shadow: 0 24px 64px rgba(4, 6, 20, 0.55), 0 0 0 1px rgba(94, 234, 212, 0.32);
   }
   .auth-form-stagger > div,
   .auth-form-stagger > button,
@@ -52,15 +54,15 @@
   .auth-form-stagger > :nth-child(7) { animation-delay: 0.36s; }
   .auth-form-stagger > :nth-child(8) { animation-delay: 0.41s; }
   .auth-back-pill {
-    border: 1px solid rgba(232, 200, 104, 0.38);
-    background: rgba(5, 27, 16, 0.65);
-    color: #faf8f3;
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    background: rgba(17, 16, 46, 0.72);
+    color: #f3f4ff;
     backdrop-filter: blur(8px);
     transition: transform 180ms ease, background-color 180ms ease;
   }
   .auth-back-pill:hover {
     transform: translateX(-3px);
-    background: rgba(17, 75, 47, 0.85);
+    background: rgba(49, 46, 129, 0.88);
   }
   @media (prefers-reduced-motion: reduce) {
     .auth-aura-orb,
@@ -72,12 +74,13 @@
   }
 </style>
 
+<div aria-hidden="true" class="aurora-ribbon" style="top: 8%;"></div>
 <canvas id="auth-snow-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 h-full w-full"></canvas>
 
-<div aria-hidden="true" class="auth-aura-orb" style="left: -6rem; top: 10%; width: 22rem; height: 22rem; background: rgba(232, 200, 104, 0.12);"></div>
-<div aria-hidden="true" class="auth-aura-orb" style="right: -5rem; bottom: 12%; width: 24rem; height: 24rem; background: rgba(82, 183, 136, 0.14); animation-delay: -4.5s;"></div>
+<div aria-hidden="true" class="auth-aura-orb" style="left: -6rem; top: 10%; width: 22rem; height: 22rem; background: rgba(94, 234, 212, 0.16);"></div>
+<div aria-hidden="true" class="auth-aura-orb" style="right: -5rem; bottom: 12%; width: 24rem; height: 24rem; background: rgba(244, 63, 94, 0.16); animation-delay: -4.5s;"></div>
 
 <span aria-hidden="true" class="auth-sky-star text-sm" style="left: 12%; top: 14%;">✦</span>
-<span aria-hidden="true" class="auth-sky-star text-xs" style="left: 84%; top: 18%; animation-delay: -1.1s;">✦</span>
-<span aria-hidden="true" class="auth-sky-star text-sm" style="left: 18%; bottom: 18%; animation-delay: -2.2s;">❄</span>
+<span aria-hidden="true" class="auth-sky-star text-xs" style="left: 84%; top: 18%; color: #fde68a; animation-delay: -1.1s;">✦</span>
+<span aria-hidden="true" class="auth-sky-star text-sm" style="left: 18%; bottom: 18%; color: #f472b6; animation-delay: -2.2s;">❄</span>
 <span aria-hidden="true" class="auth-sky-star text-sm" style="left: 88%; bottom: 22%; animation-delay: -0.7s;">✦</span>

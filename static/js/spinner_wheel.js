@@ -3,10 +3,10 @@
   if (!root) return;
 
   const SLICE_COLORS = [
-    { bg: "#0B3B24", text: "#FAF8F3" },
-    { bg: "#A62639", text: "#FAF8F3" },
-    { bg: "#C9A227", text: "#051B10" },
-    { bg: "#19633F", text: "#FAF8F3" },
+    { bg: "#1E1B4B", text: "#F3F4FF" },
+    { bg: "#BE123C", text: "#FFF1F2" },
+    { bg: "#0F766E", text: "#ECFEFF" },
+    { bg: "#F5C77E", text: "#090B1A" },
   ];
 
   let state = JSON.parse(root.getAttribute("data-initial-state") || "{}");
@@ -116,12 +116,12 @@
     overlay.id = "kgs-spin-blast-modal";
     overlay.className =
       "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm";
-    overlay.style.backgroundColor = "rgba(5, 27, 16, 0.78)";
+    overlay.style.backgroundColor = "rgba(9, 11, 26, 0.82)";
     overlay.innerHTML = `
       <canvas id="kgs-blast-canvas" class="pointer-events-none fixed inset-0 h-full w-full"></canvas>
       <div class="relative flex w-full max-w-md items-center justify-center">
         <div aria-hidden="true" class="kgs-blast-ring pointer-events-none absolute rounded-full"></div>
-        <div class="kgs-blast-card relative w-full overflow-hidden rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 p-8 text-center text-white shadow-xl" style="box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 36px rgba(232,200,104,0.28);">
+        <div class="kgs-blast-card relative w-full overflow-hidden rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 p-8 text-center text-white shadow-xl" style="box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 38px rgba(94,234,212,0.32);">
           <div class="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-forest-950/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-300">
             Secret Santa Revealed!
           </div>
@@ -152,7 +152,7 @@
       };
       resize();
 
-      const COLORS = ["#E8C868", "#D4AF37", "#A62639", "#19633F", "#FAF8F3", "#6EE7B7"];
+      const COLORS = ["#5EEAD4", "#FDE68A", "#FB7185", "#818CF8", "#FAF8FF", "#F472B6"];
       const particles = [];
       const spawnBurst = (count, cx, cy, minSpeed, maxSpeed) => {
         for (let i = 0; i < count; i++) {
@@ -319,7 +319,7 @@
       const ang = ((i * 360) / 16 - 90) * (Math.PI / 180);
       const bx = 180 + Math.cos(ang) * 172;
       const by = 180 + Math.sin(ang) * 172;
-      const fill = i % 2 === 0 ? "#FFF3B0" : "#FF6B6B";
+      const fill = i % 3 === 0 ? "#5EEAD4" : i % 3 === 1 ? "#FDE68A" : "#FB7185";
       const cls = i % 2 === 0 ? "kgs-bulb-even" : "kgs-bulb-odd";
       return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="${fill}" class="${cls}" />`;
     }).join("");
@@ -370,8 +370,8 @@
               <svg viewBox="0 0 360 360" class="h-full w-full rounded-full">
                 ${wedgesSvg}
                 ${rimBulbsSvg}
-                <circle cx="180" cy="180" r="28" fill="#051B10" stroke="#E8C868" stroke-width="4" />
-                <text x="180" y="184" fill="#E8C868" font-size="11" font-weight="800" text-anchor="middle">KGS</text>
+                <circle cx="180" cy="180" r="28" fill="#090B1A" stroke="#5EEAD4" stroke-width="4" />
+                <text x="180" y="184" fill="#FDE68A" font-size="11" font-weight="800" text-anchor="middle">KGS</text>
               </svg>
             </div>
             ${overlayHtml}

@@ -1,0 +1,232 @@
+/* Arctic Aurora & Royal Velvet Christmas Theme */
+:root {
+  --aurora-night: #090b1a;
+  --aurora-plum: #1b1035;
+  --aurora-indigo: #271b52;
+  --aurora-teal: #0f766e;
+  --aurora-cyan: #5eead4;
+  --aurora-gold: #fde68a;
+  --aurora-rose: #e11d48;
+  --aurora-ice: #f3f4ff;
+}
+
+body {
+  background-color: var(--aurora-ice);
+  color: #131636;
+}
+
+/* Override surface & text palette across all pages & portals */
+.bg-ivory {
+  background-color: var(--aurora-ice);
+}
+
+.bg-forest-950 {
+  background-color: #090b1a !important;
+}
+
+.bg-forest-950\/95 {
+  background-color: rgba(9, 11, 26, 0.94) !important;
+}
+
+.bg-forest-950\/85 {
+  background-color: rgba(9, 11, 26, 0.88) !important;
+}
+
+.bg-forest-950\/75,
+.bg-forest-950\/70,
+.bg-forest-950\/65,
+.bg-forest-950\/60 {
+  background-color: rgba(17, 16, 46, 0.74) !important;
+}
+
+.bg-forest-900,
+.bg-forest-900\/90,
+.bg-forest-900\/75,
+.bg-forest-900\/70 {
+  background-color: #1b1035 !important;
+}
+
+.bg-forest-800 {
+  background-color: #2c1b54 !important;
+}
+
+.bg-forest-50 {
+  background-color: #eef2ff !important;
+}
+
+.bg-forest-100 {
+  background-color: #e0e7ff !important;
+}
+
+.from-forest-950 {
+  --tw-gradient-from: #090b1a var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(9, 11, 26, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.via-forest-900 {
+  --tw-gradient-to: rgba(27, 16, 53, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #1b1035 var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+.to-forest-800 {
+  --tw-gradient-to: #133b4d var(--tw-gradient-to-position) !important;
+}
+
+.text-forest-950,
+.text-forest-900 {
+  color: #131636 !important;
+}
+
+.text-forest-800,
+.text-forest-700 {
+  color: #3730a3 !important;
+}
+
+.text-forest-900\/80 { color: rgba(19, 22, 54, 0.82) !important; }
+.text-forest-900\/75 { color: rgba(19, 22, 54, 0.76) !important; }
+.text-forest-900\/70 { color: rgba(19, 22, 54, 0.7) !important; }
+.text-forest-900\/65 { color: rgba(19, 22, 54, 0.65) !important; }
+.text-forest-900\/60 { color: rgba(19, 22, 54, 0.6) !important; }
+
+.text-gold-300 {
+  color: #7ef4e0 !important;
+}
+
+.border-gold-400,
+.border-gold-400\/50,
+.border-gold-400\/45,
+.border-gold-400\/40,
+.border-gold-400\/30,
+.border-gold-400\/25 {
+  border-color: rgba(94, 234, 212, 0.36) !important;
+}
+
+.bg-gold-400 {
+  background: linear-gradient(135deg, #fde68a 0%, #5eead4 100%) !important;
+  color: #090b1a !important;
+}
+
+/* Shimmering Northern Lights Typography */
+.text-gold-shimmer {
+  background: linear-gradient(90deg, #fde68a, #5eead4, #f472b6, #fde68a);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: auroraTextFlow 5s ease-in-out infinite;
+}
+
+@keyframes auroraTextFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes auroraHeaderGlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes auroraRibbonSweep {
+  0%, 100% { transform: translate3d(-4%, 0, 0) skewY(-3deg) scaleY(1); opacity: 0.55; }
+  50% { transform: translate3d(4%, -10px, 0) skewY(2deg) scaleY(1.12); opacity: 0.88; }
+}
+
+.aurora-ribbon {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 210px;
+  pointer-events: none;
+  filter: blur(42px);
+  background: linear-gradient(
+    90deg,
+    rgba(45, 212, 191, 0) 0%,
+    rgba(45, 212, 191, 0.28) 28%,
+    rgba(168, 85, 247, 0.26) 55%,
+    rgba(244, 63, 94, 0.22) 78%,
+    rgba(45, 212, 191, 0) 100%
+  );
+  animation: auroraRibbonSweep 11s ease-in-out infinite;
+}
+
+header {
+  position: relative;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #5eead4, #a855f7, #f43f5e, #fde68a, #5eead4);
+  background-size: 220% 100%;
+  animation: auroraHeaderGlow 6s linear infinite;
+  pointer-events: none;
+}
+
+/* Upgraded Buttons & Cards with Micro-Animations */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #be123c 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(109, 40, 217, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(190, 18, 60, 0.35);
+  filter: brightness(1.08);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #fde68a 0%, #f5c77e 45%, #5eead4 100%) !important;
+  color: #090b1a !important;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(94, 234, 212, 0.28);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(94, 234, 212, 0.44);
+  filter: brightness(1.05);
+}
+
+.btn-secondary {
+  border-color: rgba(67, 56, 202, 0.24) !important;
+  color: #1e1b4b !important;
+  background-color: #ffffff !important;
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #eef2ff !important;
+  border-color: rgba(94, 234, 212, 0.65) !important;
+  transform: translateY(-1px);
+}
+
+.festive-card {
+  border: 1px solid rgba(99, 102, 241, 0.16) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 14px 36px rgba(9, 11, 26, 0.08);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.input-field:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-gold-shimmer,
+  .aurora-ribbon,
+  header::after {
+    animation: none !important;
+  }
+}
