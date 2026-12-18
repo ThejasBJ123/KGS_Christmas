@@ -92,6 +92,87 @@
     pointer-events: none;
     animation: snowDriftCss linear infinite;
   }
+  .sky-moon-glow {
+    position: absolute;
+    left: -28px;
+    top: 16px;
+    width: clamp(68px, 10vw, 118px);
+    height: clamp(68px, 10vw, 118px);
+    border-radius: 9999px;
+    background: radial-gradient(circle at 38% 38%, #fffbe6 0%, #fde69c 48%, rgba(253, 230, 156, 0.25) 72%, rgba(253, 230, 156, 0) 100%);
+    box-shadow: 0 0 48px rgba(255, 240, 180, 0.45);
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes santaAlwaysFly {
+    0% {
+      transform: translate3d(-380px, 85px, 0) rotate(-6deg);
+      opacity: 0;
+    }
+    7% {
+      opacity: 0.96;
+    }
+    30% {
+      transform: translate3d(26vw, 24px, 0) rotate(-3deg);
+    }
+    55% {
+      transform: translate3d(55vw, -8px, 0) rotate(-5deg);
+    }
+    82% {
+      transform: translate3d(84vw, -36px, 0) rotate(-7deg);
+      opacity: 0.96;
+    }
+    100% {
+      transform: translate3d(calc(100vw + 380px), -68px, 0) rotate(-8deg);
+      opacity: 0;
+    }
+  }
+  @keyframes sleighBob {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(-1.6deg); }
+  }
+  @keyframes sleighSparklePulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+  .santa-fly-track {
+    position: absolute;
+    left: 0;
+    top: 13%;
+    width: clamp(200px, 27vw, 350px);
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform, opacity;
+    animation: santaAlwaysFly 15s linear infinite;
+    animation-delay: -2.2s;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+  }
+  .santa-fly-bob {
+    animation: sleighBob 2.2s ease-in-out infinite;
+  }
+  .sleigh-star-twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sleighSparklePulse 1.3s ease-in-out infinite;
+  }
+  @media (max-width: 639px) {
+    .santa-fly-track {
+      top: 10%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .santa-fly-track {
+      animation: none;
+      left: 62%;
+      top: 8%;
+      opacity: 0.92;
+    }
+    .santa-fly-bob,
+    .sleigh-star-twinkle,
+    .css-snow-dot {
+      animation: none;
+    }
+  }
 </style>
 
 <div class="flex min-h-screen flex-col bg-forest-950">
@@ -109,6 +190,111 @@
       <span class="css-snow-dot" style="left: 46%; top: 0; width: 11px; height: 11px; animation-duration: 13s; animation-delay: -1s;"></span>
       <span class="css-snow-dot" style="left: 68%; top: 0; width: 8px; height: 8px; animation-duration: 10s; animation-delay: -6s;"></span>
       <span class="css-snow-dot" style="left: 86%; top: 0; width: 10px; height: 10px; animation-duration: 12s; animation-delay: -4s;"></span>
+    </div>
+
+    <!-- Glowing Winter Moon (upper-left sky) -->
+    <div aria-hidden="true" class="sky-moon-glow"></div>
+
+    <!-- Continuously Flying Santa Sleigh & Reindeer with Golden Stardust Trail -->
+    <div aria-hidden="true" class="santa-fly-track">
+      <div class="santa-fly-bob">
+        <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-auto w-full">
+          <!-- Trailing Golden Stardust & Stars -->
+          <g class="sleigh-star-twinkle">
+            <path d="M18 148L21 155L28 156L22 160L23 167L18 162L12 166L14 159L8 155L15 154Z" fill="#FFE885" />
+            <path d="M46 130L48 135L53 136L49 139L50 144L46 141L42 144L43 139L39 136L44 135Z" fill="#FFD166" />
+            <path d="M62 158L64 162L69 163L65 166L66 170L62 167L58 170L59 166L55 163L60 162Z" fill="#FFF3B0" />
+            <circle cx="34" cy="144" r="3" fill="#FFE885" />
+            <circle cx="52" cy="149" r="2.2" fill="#FFD166" />
+            <circle cx="28" cy="166" r="2" fill="#FFF8D6" />
+            <circle cx="76" cy="142" r="2.5" fill="#FFE885" />
+          </g>
+
+          <!-- Sleigh Gold Runners -->
+          <path d="M66 146C55 148 52 159 63 162L168 138C180 135 186 125 178 119" stroke="#F4C542" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M96 132L96 152M146 122L147 141" stroke="#F4C542" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Gift Bag peeking behind Santa -->
+          <ellipse cx="94" cy="96" rx="18" ry="15" transform="rotate(-12 94 96)" fill="#8B5A2B" />
+          <rect x="82" y="81" width="11" height="11" rx="2" transform="rotate(-16 82 81)" fill="#1F7A4C" />
+          <rect x="93" y="79" width="10" height="10" rx="2" transform="rotate(10 93 79)" fill="#F4C542" />
+
+          <!-- Santa Claus inside Sleigh -->
+          <g>
+            <!-- Red Coat & Body -->
+            <path d="M98 112C98 92 110 78 127 78C142 78 150 90 151 108L100 118Z" fill="#C92A2A" />
+            <!-- White Fur Trim & Belt -->
+            <path d="M104 106L149 97" stroke="#1E1E1E" stroke-width="6" />
+            <rect x="125" y="96" width="9" height="8" rx="1.5" transform="rotate(-10 125 96)" fill="#F4C542" />
+            <!-- Santa Arm reaching for Reins -->
+            <path d="M138 86L158 83" stroke="#C92A2A" stroke-width="9" stroke-linecap="round" />
+            <circle cx="160" cy="83" r="4.5" fill="#FAF8F3" />
+            <!-- Head & Rosy Cheek -->
+            <circle cx="129" cy="65" r="11" fill="#FFD6B8" />
+            <circle cx="133" cy="67" r="2.2" fill="#F28B82" opacity="0.75" />
+            <circle cx="136" cy="63" r="1.4" fill="#1F2937" />
+            <!-- Fluffy Beard & Mustache -->
+            <path d="M119 67C117 79 124 88 134 86C142 84 144 74 139 67C134 71 124 71 119 67Z" fill="#FAF8F3" />
+            <!-- Santa Hat -->
+            <path d="M117 59C118 48 128 43 138 47L143 57L117 59Z" fill="#D93829" />
+            <rect x="115" y="55" width="26" height="6" rx="3" transform="rotate(-6 115 55)" fill="#FAF8F3" />
+            <circle cx="114" cy="52" r="4.5" fill="#FAF8F3" />
+          </g>
+
+          <!-- Crimson & Gold Sleigh Body -->
+          <path d="M62 110C60 128 73 142 94 140L155 126C172 122 181 106 177 88C171 92 162 92 157 86C151 96 141 103 125 106L85 113C74 115 67 109 62 110Z" fill="#D93B2B" stroke="#F4C542" stroke-width="3.5" stroke-linejoin="round" />
+
+          <!-- Golden Reins -->
+          <path d="M161 83Q218 82 268 72" stroke="#F4C542" stroke-width="2" stroke-linecap="round" />
+          <path d="M161 85Q256 88 352 55" stroke="#FFE27A" stroke-width="1.8" stroke-linecap="round" />
+
+          <!-- Reindeer 1 (Back) -->
+          <g transform="translate(226, 48)">
+            <!-- Legs (leaping pose) -->
+            <path d="M14 38L4 55" stroke="#7A4B2A" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M22 40L18 58" stroke="#8E5A36" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M44 34L62 42" stroke="#8E5A36" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M46 31L66 31" stroke="#7A4B2A" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Body & Tail -->
+            <ellipse cx="30" cy="32" rx="20" ry="11" transform="rotate(-14 30 32)" fill="#96613D" />
+            <path d="M11 32L4 28L10 37Z" fill="#E8D2B5" />
+            <!-- Neck & Head -->
+            <path d="M42 26L52 10L60 13L50 32Z" fill="#96613D" />
+            <ellipse cx="58" cy="11" rx="8" ry="5" transform="rotate(-8 58 11)" fill="#A76D44" />
+            <circle cx="59" cy="10" r="1.4" fill="#1F2937" />
+            <circle cx="66" cy="10.5" r="2.2" fill="#2A1B12" />
+            <!-- Antlers -->
+            <path d="M51 7L45 -6M48 0L41 -1M54 6L54 -5M54 -1L59 -4" stroke="#C99E67" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Red & Gold Collar -->
+            <path d="M42 22L53 27" stroke="#D93829" stroke-width="5" stroke-linecap="round" />
+            <circle cx="48" cy="25" r="2.8" fill="#F4C542" />
+          </g>
+
+          <!-- Reindeer 2 (Lead / Rudolph with Glowing Red Nose) -->
+          <g transform="translate(314, 26)">
+            <!-- Legs (leaping higher) -->
+            <path d="M14 38L3 54" stroke="#7A4B2A" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M22 40L18 57" stroke="#8E5A36" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M44 34L63 40" stroke="#8E5A36" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M46 30L66 28" stroke="#7A4B2A" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Body & Tail -->
+            <ellipse cx="30" cy="32" rx="20" ry="11" transform="rotate(-16 30 32)" fill="#96613D" />
+            <path d="M11 32L4 28L10 37Z" fill="#E8D2B5" />
+            <!-- Neck & Head -->
+            <path d="M42 26L52 9L60 12L50 32Z" fill="#96613D" />
+            <ellipse cx="58" cy="10" rx="8" ry="5" transform="rotate(-8 58 10)" fill="#A76D44" />
+            <circle cx="59" cy="9" r="1.4" fill="#1F2937" />
+            <!-- Glowing Rudolph Red Nose -->
+            <circle cx="67" cy="9.5" r="4.5" fill="#FF3B30" opacity="0.35" />
+            <circle cx="66.5" cy="9.5" r="2.7" fill="#FF2D20" />
+            <!-- Antlers -->
+            <path d="M51 6L44 -7M47 -1L40 -2M54 5L54 -6M54 -2L60 -5" stroke="#C99E67" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Red & Gold Collar -->
+            <path d="M42 22L53 27" stroke="#D93829" stroke-width="5" stroke-linecap="round" />
+            <circle cx="48" cy="25" r="2.8" fill="#F4C542" />
+          </g>
+        </svg>
+      </div>
     </div>
 
     <!-- Centered Floating Hero Typography (with clear sky space above the 3D snowy village) -->
