@@ -88,7 +88,7 @@
         </span>
       </div>
 
-      <div class="p-4 sm:p-8">
+      <div class="xmas-spinner-surface relative p-4 sm:p-8">
         <div id="secret-santa-spinner-root" data-initial-state="{{ secret_santa_json }}"></div>
       </div>
     </section>
@@ -127,6 +127,6 @@
     window.location.href = "/login";
   });
 </script>
-<script src="{% static 'js/auth_snow.js' %}"></script>
-<script src="{% static 'js/spinner_wheel.js' %}"></script>
+<script src="{% static 'js/auth_snow.js' %}?v=3"></script>
+<script src="{% static 'js/spinner_wheel.js' %}?v=3"></script>
 {% endblock %}

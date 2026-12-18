@@ -1,96 +1,95 @@
-/* Arctic Aurora & Royal Velvet Christmas Theme */
+/* Royal Velvet & Champagne Christmas Theme (Minimal Green) */
 :root {
-  --aurora-night: #090b1a;
-  --aurora-plum: #1b1035;
-  --aurora-indigo: #271b52;
-  --aurora-teal: #0f766e;
-  --aurora-cyan: #5eead4;
-  --aurora-gold: #fde68a;
-  --aurora-rose: #e11d48;
-  --aurora-ice: #f3f4ff;
+  --xmas-midnight: #120c24;
+  --xmas-plum: #261033;
+  --xmas-crimson: #be123c;
+  --xmas-ruby: #9f1239;
+  --xmas-gold: #fde68a;
+  --xmas-champagne: #f5c77e;
+  --xmas-blush: #fff5f7;
 }
 
 body {
-  background-color: var(--aurora-ice);
-  color: #131636;
+  background-color: var(--xmas-blush);
+  color: #1f1235;
 }
 
 /* Override surface & text palette across all pages & portals */
 .bg-ivory {
-  background-color: var(--aurora-ice);
+  background-color: var(--xmas-blush);
 }
 
 .bg-forest-950 {
-  background-color: #090b1a !important;
+  background-color: #120c24 !important;
 }
 
 .bg-forest-950\/95 {
-  background-color: rgba(9, 11, 26, 0.94) !important;
+  background-color: rgba(18, 12, 36, 0.95) !important;
 }
 
 .bg-forest-950\/85 {
-  background-color: rgba(9, 11, 26, 0.88) !important;
+  background-color: rgba(18, 12, 36, 0.9) !important;
 }
 
 .bg-forest-950\/75,
 .bg-forest-950\/70,
 .bg-forest-950\/65,
 .bg-forest-950\/60 {
-  background-color: rgba(17, 16, 46, 0.74) !important;
+  background-color: rgba(34, 15, 48, 0.78) !important;
 }
 
 .bg-forest-900,
 .bg-forest-900\/90,
 .bg-forest-900\/75,
 .bg-forest-900\/70 {
-  background-color: #1b1035 !important;
+  background-color: #261033 !important;
 }
 
 .bg-forest-800 {
-  background-color: #2c1b54 !important;
+  background-color: #3b1749 !important;
 }
 
 .bg-forest-50 {
-  background-color: #eef2ff !important;
+  background: linear-gradient(135deg, #fff5f7 0%, #fef6e7 100%) !important;
 }
 
 .bg-forest-100 {
-  background-color: #e0e7ff !important;
+  background-color: #ffe4e6 !important;
 }
 
 .from-forest-950 {
-  --tw-gradient-from: #090b1a var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgba(9, 11, 26, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-from: #120c24 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(18, 12, 36, 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
 .via-forest-900 {
-  --tw-gradient-to: rgba(27, 16, 53, 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), #1b1035 var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+  --tw-gradient-to: rgba(38, 16, 51, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #2d123b var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
 }
 
 .to-forest-800 {
-  --tw-gradient-to: #133b4d var(--tw-gradient-to-position) !important;
+  --tw-gradient-to: #581232 var(--tw-gradient-to-position) !important;
 }
 
 .text-forest-950,
 .text-forest-900 {
-  color: #131636 !important;
+  color: #1f1235 !important;
 }
 
 .text-forest-800,
 .text-forest-700 {
-  color: #3730a3 !important;
+  color: #9f1239 !important;
 }
 
-.text-forest-900\/80 { color: rgba(19, 22, 54, 0.82) !important; }
-.text-forest-900\/75 { color: rgba(19, 22, 54, 0.76) !important; }
-.text-forest-900\/70 { color: rgba(19, 22, 54, 0.7) !important; }
-.text-forest-900\/65 { color: rgba(19, 22, 54, 0.65) !important; }
-.text-forest-900\/60 { color: rgba(19, 22, 54, 0.6) !important; }
+.text-forest-900\/80 { color: rgba(31, 18, 53, 0.82) !important; }
+.text-forest-900\/75 { color: rgba(31, 18, 53, 0.76) !important; }
+.text-forest-900\/70 { color: rgba(31, 18, 53, 0.7) !important; }
+.text-forest-900\/65 { color: rgba(31, 18, 53, 0.65) !important; }
+.text-forest-900\/60 { color: rgba(31, 18, 53, 0.6) !important; }
 
 .text-gold-300 {
-  color: #7ef4e0 !important;
+  color: #fde68a !important;
 }
 
 .border-gold-400,
@@ -99,17 +98,17 @@ body {
 .border-gold-400\/40,
 .border-gold-400\/30,
 .border-gold-400\/25 {
-  border-color: rgba(94, 234, 212, 0.36) !important;
+  border-color: rgba(245, 199, 126, 0.44) !important;
 }
 
 .bg-gold-400 {
-  background: linear-gradient(135deg, #fde68a 0%, #5eead4 100%) !important;
-  color: #090b1a !important;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%) !important;
+  color: #120c24 !important;
 }
 
-/* Shimmering Northern Lights Typography */
+/* Shimmering Champagne-Ruby Typography */
 .text-gold-shimmer {
-  background: linear-gradient(90deg, #fde68a, #5eead4, #f472b6, #fde68a);
+  background: linear-gradient(90deg, #fde68a, #fff7d6, #fb7185, #fde68a);
   background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -130,7 +129,7 @@ body {
 
 @keyframes auroraRibbonSweep {
   0%, 100% { transform: translate3d(-4%, 0, 0) skewY(-3deg) scaleY(1); opacity: 0.55; }
-  50% { transform: translate3d(4%, -10px, 0) skewY(2deg) scaleY(1.12); opacity: 0.88; }
+  50% { transform: translate3d(4%, -10px, 0) skewY(2deg) scaleY(1.12); opacity: 0.85; }
 }
 
 .aurora-ribbon {
@@ -139,14 +138,14 @@ body {
   width: 130%;
   height: 210px;
   pointer-events: none;
-  filter: blur(42px);
+  filter: blur(44px);
   background: linear-gradient(
     90deg,
-    rgba(45, 212, 191, 0) 0%,
-    rgba(45, 212, 191, 0.28) 28%,
-    rgba(168, 85, 247, 0.26) 55%,
-    rgba(244, 63, 94, 0.22) 78%,
-    rgba(45, 212, 191, 0) 100%
+    rgba(190, 18, 60, 0) 0%,
+    rgba(225, 29, 72, 0.28) 28%,
+    rgba(245, 199, 126, 0.24) 52%,
+    rgba(168, 85, 247, 0.24) 76%,
+    rgba(190, 18, 60, 0) 100%
   );
   animation: auroraRibbonSweep 11s ease-in-out infinite;
 }
@@ -162,71 +161,95 @@ header::after {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: linear-gradient(90deg, #5eead4, #a855f7, #f43f5e, #fde68a, #5eead4);
+  background: linear-gradient(90deg, #fde68a, #fb7185, #c084fc, #fde68a);
   background-size: 220% 100%;
   animation: auroraHeaderGlow 6s linear infinite;
   pointer-events: none;
 }
 
-/* Upgraded Buttons & Cards with Micro-Animations */
+/* Festive Christmas Card Surface (Warm Frosted Bokeh + Subtle Snowflake Pattern) */
+.festive-card {
+  border: 1px solid rgba(225, 29, 72, 0.16) !important;
+  background-color: #fffcfd !important;
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(253, 230, 138, 0.26) 0%, transparent 36%),
+    radial-gradient(circle at 92% 88%, rgba(251, 113, 133, 0.14) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E11D48' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M36 16v40M16 36h40M22 22l28 28M50 22L22 50'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E") !important;
+  box-shadow: 0 18px 42px rgba(18, 12, 36, 0.12);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.xmas-spinner-surface {
+  position: relative;
+  background-color: #fffafb;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(253, 230, 138, 0.28) 0%, rgba(251, 113, 133, 0.08) 46%, rgba(255, 250, 251, 0.96) 78%),
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.14' stroke-width='1.2'%3E%3Cpath d='M40 20v40M20 40h40M26 26l28 28M54 26L26 54'/%3E%3Ccircle cx='40' cy='40' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Upgraded Festive Buttons */
 .btn-primary {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #be123c 100%) !important;
+  background: linear-gradient(135deg, #701a75 0%, #be123c 55%, #e11d48 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(109, 40, 217, 0.28);
+  box-shadow: 0 10px 24px rgba(190, 18, 60, 0.3);
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(190, 18, 60, 0.35);
+  box-shadow: 0 14px 30px rgba(190, 18, 60, 0.42);
   filter: brightness(1.08);
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #fde68a 0%, #f5c77e 45%, #5eead4 100%) !important;
-  color: #090b1a !important;
+  background: linear-gradient(135deg, #fff1b8 0%, #f5c77e 50%, #fb7185 100%) !important;
+  color: #120c24 !important;
   font-weight: 800;
-  box-shadow: 0 10px 26px rgba(94, 234, 212, 0.28);
+  box-shadow: 0 10px 26px rgba(245, 199, 126, 0.32);
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
 }
 
 .btn-gold:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(94, 234, 212, 0.44);
-  filter: brightness(1.05);
+  box-shadow: 0 14px 32px rgba(251, 113, 133, 0.4);
+  filter: brightness(1.04);
 }
 
 .btn-secondary {
-  border-color: rgba(67, 56, 202, 0.24) !important;
-  color: #1e1b4b !important;
+  border-color: rgba(159, 18, 57, 0.24) !important;
+  color: #1f1235 !important;
   background-color: #ffffff !important;
   transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #eef2ff !important;
-  border-color: rgba(94, 234, 212, 0.65) !important;
+  background-color: #fff1f2 !important;
+  border-color: rgba(225, 29, 72, 0.55) !important;
   transform: translateY(-1px);
 }
 
-.festive-card {
-  border: 1px solid rgba(99, 102, 241, 0.16) !important;
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  box-shadow: 0 14px 36px rgba(9, 11, 26, 0.08);
-  transition: transform 240ms ease, box-shadow 240ms ease;
+.input-field:focus {
+  border-color: #e11d48 !important;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16) !important;
 }
 
-.input-field:focus {
-  border-color: #6366f1 !important;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
+@keyframes ornamentSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.xmas-ornament-sway {
+  transform-origin: top center;
+  animation: ornamentSway 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .text-gold-shimmer,
   .aurora-ribbon,
-  header::after {
+  header::after,
+  .xmas-ornament-sway {
     animation: none !important;
   }
 }

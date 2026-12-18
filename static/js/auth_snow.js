@@ -27,28 +27,27 @@
     { passive: true }
   );
 
-  const count = 105;
+  const count = 110;
   const particles = Array.from({ length: count }, (_, idx) => {
-    const tone = idx % 6 === 0 ? "cyan" : idx % 5 === 0 ? "gold" : idx % 9 === 0 ? "rose" : "snow";
+    const tone = idx % 5 === 0 ? "gold" : idx % 7 === 0 ? "rose" : "snow";
     const depth = 0.4 + Math.random() * 0.9;
     return {
       x: Math.random() * w,
       y: Math.random() * h,
-      r: tone === "snow" ? 1.4 + depth * 2.5 : 2 + Math.random() * 2.4,
+      r: tone === "snow" ? 1.5 + depth * 2.6 : 2 + Math.random() * 2.4,
       vy: (0.45 + depth * 0.95) * (tone === "snow" ? 1 : 0.6),
       vx: (Math.random() - 0.5) * 0.35,
       phase: Math.random() * Math.PI * 2,
-      alpha: tone === "snow" ? 0.3 + depth * 0.5 : 0.45 + Math.random() * 0.45,
+      alpha: tone === "snow" ? 0.32 + depth * 0.52 : 0.48 + Math.random() * 0.42,
       depth,
       tone,
     };
   });
 
   function colorFor(tone, a) {
-    if (tone === "cyan") return `rgba(94, 234, 212, ${a})`;
     if (tone === "gold") return `rgba(253, 230, 138, ${a})`;
     if (tone === "rose") return `rgba(251, 113, 133, ${a})`;
-    return `rgba(244, 246, 255, ${a})`;
+    return `rgba(255, 248, 250, ${a})`;
   }
 
   function drawStatic() {

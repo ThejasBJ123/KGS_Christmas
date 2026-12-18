@@ -28,7 +28,7 @@ if (container) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b1028, 0.025);
+    scene.fog = new THREE.FogExp2(0x1b0e2a, 0.025);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 1.8, 12.4);
@@ -53,7 +53,7 @@ if (container) {
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.92);
     scene.add(ambientLight);
 
-    const moonLight = new THREE.DirectionalLight(0xa5f3fc, 1.0);
+    const moonLight = new THREE.DirectionalLight(0xfde68a, 0.95);
     moonLight.position.set(-4, 9, 6);
     scene.add(moonLight);
 
@@ -61,7 +61,7 @@ if (container) {
     warmKeyLight.position.set(2.5, 4.5, 6.5);
     scene.add(warmKeyLight);
 
-    const auroraRimLight = new THREE.PointLight(0x5eead4, 16, 26, 1.5);
+    const auroraRimLight = new THREE.PointLight(0xfb7185, 16, 26, 1.5);
     auroraRimLight.position.set(-5.5, 3.5, -2.5);
     scene.add(auroraRimLight);
 
@@ -88,29 +88,29 @@ if (container) {
     updateLayout(width, height);
     scene.add(villageGroup);
 
-    // Shared Materials (Arctic Aurora & Royal Velvet Palette)
+    // Shared Materials (Royal Velvet, Crimson & Champagne — Minimal Green)
     const snowMat = new THREE.MeshStandardMaterial({
-      color: 0xf1f5ff,
+      color: 0xfff7fa,
       roughness: 0.82,
-      metalness: 0.06,
+      metalness: 0.05,
     });
     const pineDarkMat = new THREE.MeshStandardMaterial({
-      color: 0x0f5c5c,
+      color: 0x2e294e,
       roughness: 0.58,
       metalness: 0.14,
     });
     const pineMidMat = new THREE.MeshStandardMaterial({
-      color: 0x1e3a8a,
+      color: 0x473d70,
       roughness: 0.55,
       metalness: 0.16,
     });
     const pineCreamMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5f5,
+      color: 0xf5d0a9,
       roughness: 0.5,
       metalness: 0.18,
     });
     const wallCreamMat = new THREE.MeshStandardMaterial({
-      color: 0xede9fe,
+      color: 0xfff1f2,
       roughness: 0.68,
     });
     const wallGingerMat = new THREE.MeshStandardMaterial({
@@ -123,8 +123,8 @@ if (container) {
       metalness: 0.16,
     });
     const goldMat = new THREE.MeshStandardMaterial({
-      color: 0x5eead4,
-      emissive: 0x0f766e,
+      color: 0xfde68a,
+      emissive: 0x92400e,
       emissiveIntensity: 0.55,
       roughness: 0.18,
       metalness: 0.85,
@@ -392,8 +392,8 @@ if (container) {
       "rgba(240,248,255,0.65)"
     );
     const goldBokehTex = createSoftParticleTexture(
-      "rgba(94,234,212,0.95)",
-      "rgba(168,85,247,0.35)"
+      "rgba(253,230,138,0.95)",
+      "rgba(251,113,133,0.38)"
     );
 
     function createSnowLayer(count, size, opacity, spreadX, spreadY, minZ, maxZ, speedScale, tex) {
