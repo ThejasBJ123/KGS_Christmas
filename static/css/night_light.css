@@ -1,0 +1,325 @@
+/* KGS Secret Santa 2026 — Night-Light Midnight Theme (All Pages & Portals) */
+:root {
+  color-scheme: dark;
+  --nl-bg: #070d1d;
+  --nl-bg-deep: #050914;
+  --nl-surface: #0f1b36;
+  --nl-surface-alt: #142447;
+  --nl-input: #081024;
+  --nl-border: rgba(255, 209, 102, 0.26);
+  --nl-border-soft: rgba(255, 209, 102, 0.14);
+  --nl-text: #f3ede2;
+  --nl-text-muted: #c2cde0;
+  --nl-gold: #ffd166;
+  --nl-gold-strong: #f4c542;
+  --nl-glow: 0 0 26px rgba(255, 209, 102, 0.12);
+}
+
+html,
+body {
+  background-color: var(--nl-bg) !important;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 209, 102, 0.08), transparent 44%),
+    radial-gradient(circle at 82% 88%, rgba(56, 103, 214, 0.1), transparent 48%),
+    linear-gradient(180deg, #050a18 0%, #091227 55%, #070d1d 100%) !important;
+  color: var(--nl-text) !important;
+}
+
+/* Keep the company logo pill cleanly lit with soft night-light halo */
+.kgs-logo-badge {
+  background-color: rgba(250, 248, 243, 0.96) !important;
+  border-color: rgba(255, 209, 102, 0.55) !important;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.26) !important;
+}
+
+/* Backgrounds & Night-Light Surfaces */
+.bg-ivory {
+  background-color: transparent !important;
+}
+
+.bg-white {
+  background-color: var(--nl-surface) !important;
+  color: var(--nl-text) !important;
+}
+
+.festive-card {
+  border: 1px solid var(--nl-border) !important;
+  background-color: var(--nl-surface) !important;
+  background-image:
+    radial-gradient(circle at 10% 14%, rgba(255, 209, 102, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 90% 88%, rgba(59, 130, 246, 0.09) 0%, transparent 44%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FFD166' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M36 16v40M16 36h40M22 22l28 28M50 22L22 50'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E") !important;
+  color: var(--nl-text) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), var(--nl-glow) !important;
+}
+
+.xmas-spinner-surface {
+  background-color: #09132b !important;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(255, 209, 102, 0.15) 0%, rgba(30, 58, 138, 0.12) 48%, rgba(7, 13, 29, 0.96) 80%),
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FFD166' stroke-opacity='0.09' stroke-width='1.2'%3E%3Cpath d='M40 20v40M20 40h40M26 26l28 28M54 26L26 54'/%3E%3Ccircle cx='40' cy='40' r='3.5'/%3E%3C/g%3E%3C/svg%3E") !important;
+}
+
+.auth-festive-stage {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 209, 102, 0.13), transparent 45%),
+    radial-gradient(circle at 84% 22%, rgba(96, 165, 250, 0.14), transparent 46%),
+    linear-gradient(180deg, #050a18 0%, #09142e 56%, #0c1a3d 100%) !important;
+}
+
+.auth-card-enter {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 209, 102, 0.16) !important;
+}
+
+.auth-back-pill {
+  border: 1px solid rgba(255, 209, 102, 0.35) !important;
+  background: rgba(15, 27, 54, 0.85) !important;
+  color: #f3ede2 !important;
+}
+.auth-back-pill:hover {
+  background: rgba(25, 44, 86, 0.95) !important;
+}
+
+/* Night-Light Aurora Ribbon & Header Accent */
+.aurora-ribbon {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 209, 102, 0) 0%,
+    rgba(255, 209, 102, 0.22) 28%,
+    rgba(147, 197, 253, 0.18) 54%,
+    rgba(129, 140, 248, 0.2) 76%,
+    rgba(255, 209, 102, 0) 100%
+  ) !important;
+}
+
+header::after {
+  background: linear-gradient(90deg, #ffd166, #93c5fd, #fde68a, #ffd166) !important;
+}
+
+.text-gold-shimmer {
+  background: linear-gradient(90deg, #fde68a, #fffbe6, #fbbf24, #fde68a) !important;
+  background-size: 240% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Forest / Legacy Palette Remapped to Night-Light Midnight */
+.bg-forest-950,
+.bg-forest-950\/95,
+.bg-forest-950\/90 {
+  background-color: rgba(6, 11, 24, 0.96) !important;
+}
+
+.bg-forest-950\/85 {
+  background-color: rgba(6, 11, 24, 0.9) !important;
+}
+
+.bg-forest-950\/75,
+.bg-forest-950\/70,
+.bg-forest-950\/65,
+.bg-forest-950\/60,
+.bg-forest-950\/55 {
+  background-color: rgba(9, 17, 38, 0.8) !important;
+}
+
+.bg-forest-900,
+.bg-forest-900\/90,
+.bg-forest-900\/75,
+.bg-forest-900\/70 {
+  background-color: rgba(16, 29, 58, 0.94) !important;
+}
+
+.bg-forest-800 {
+  background-color: #1a2e5c !important;
+}
+
+.hover\:bg-forest-800:hover {
+  background-color: #213a73 !important;
+}
+
+.bg-forest-50,
+.bg-forest-50\/50,
+.hover\:bg-forest-50:hover,
+.hover\:bg-forest-50\/50:hover {
+  background: rgba(20, 36, 71, 0.78) !important;
+  background-color: rgba(20, 36, 71, 0.78) !important;
+}
+
+.bg-forest-100,
+.bg-forest-100.text-forest-800 {
+  background-color: rgba(34, 139, 96, 0.25) !important;
+  color: #9ef0c8 !important;
+}
+
+.bg-gold-100,
+.bg-gold-100\/70,
+.bg-gold-100\/50,
+.bg-gold-100.text-gold-600 {
+  background-color: rgba(255, 209, 102, 0.14) !important;
+  color: #ffe394 !important;
+}
+
+.bg-gold-400 {
+  background: linear-gradient(135deg, #ffd166 0%, #f0b429 100%) !important;
+  color: #060b18 !important;
+}
+
+.bg-crimson-100,
+.bg-crimson-100\/80,
+.hover\:bg-crimson-100\/80:hover {
+  background-color: rgba(217, 59, 68, 0.18) !important;
+  border-color: rgba(244, 91, 105, 0.4) !important;
+  color: #ffb3ba !important;
+}
+
+/* Midnight Gradient Stops */
+.from-forest-950 {
+  --tw-gradient-from: #060b18 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(6, 11, 24, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+.via-forest-900 {
+  --tw-gradient-to: rgba(13, 24, 51, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #0d1833 var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+.to-forest-800 {
+  --tw-gradient-to: #16264d var(--tw-gradient-to-position) !important;
+}
+
+/* Typography & Readable Night-Light Contrast */
+.text-forest-950,
+.text-forest-900,
+.text-forest-800,
+.text-forest-700 {
+  color: var(--nl-text) !important;
+}
+
+.text-forest-900\/80,
+.text-forest-900\/75,
+.text-forest-900\/70,
+.text-forest-900\/65,
+.text-forest-900\/60,
+.text-forest-900\/55,
+.text-forest-900\/45 {
+  color: var(--nl-text-muted) !important;
+}
+
+.text-gold-300 {
+  color: var(--nl-gold) !important;
+}
+
+.text-gold-600 {
+  color: #ffd97d !important;
+}
+
+.text-crimson-700,
+.text-crimson-600 {
+  color: #ff9aa2 !important;
+}
+
+/* Borders & Dividers */
+.border-forest-900\/10,
+.border-forest-900\/15,
+.border-forest-900\/20,
+.border-forest-700\/25,
+.border-forest-700\/30 {
+  border-color: var(--nl-border) !important;
+}
+
+.divide-forest-900\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--nl-border-soft) !important;
+}
+
+.border-gold-400,
+.border-gold-400\/50,
+.border-gold-400\/45,
+.border-gold-400\/40,
+.border-gold-400\/30,
+.border-gold-400\/25,
+.border-gold-400\/20 {
+  border-color: rgba(255, 209, 102, 0.36) !important;
+}
+
+/* Night-Light Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, #1b4d3e 0%, #11382d 100%) !important;
+  border: 1px solid rgba(255, 209, 102, 0.42) !important;
+  color: #fff8e7 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), 0 0 16px rgba(255, 209, 102, 0.14) !important;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #22614e 0%, #16483a 100%) !important;
+  filter: none !important;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #ffe08a 0%, #ffd166 52%, #f0b429 100%) !important;
+  color: #060b18 !important;
+  box-shadow: 0 8px 24px rgba(255, 209, 102, 0.28) !important;
+}
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fff0b8 0%, #ffd166 100%) !important;
+}
+
+.btn-secondary {
+  background-color: #132244 !important;
+  border: 1px solid rgba(255, 209, 102, 0.3) !important;
+  color: #f3ede2 !important;
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: #1b305e !important;
+  border-color: rgba(255, 209, 102, 0.55) !important;
+}
+
+/* Dark Inputs & Selects */
+.input-field,
+input.input-field,
+select.input-field,
+textarea.input-field {
+  background-color: var(--nl-input) !important;
+  border-color: rgba(255, 209, 102, 0.28) !important;
+  color: #f8fafc !important;
+}
+
+.input-field::placeholder {
+  color: rgba(194, 205, 224, 0.48) !important;
+}
+
+.input-field:focus {
+  border-color: var(--nl-gold) !important;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.22) !important;
+}
+
+select option {
+  background-color: #0b142b;
+  color: #f8fafc;
+}
+
+/* Gender Toggle Buttons */
+.gender-btn {
+  background-color: var(--nl-input) !important;
+  border-color: rgba(255, 209, 102, 0.28) !important;
+  color: var(--nl-text) !important;
+}
+.gender-btn:hover {
+  background-color: #15254b !important;
+}
+.gender-btn-active {
+  background: linear-gradient(135deg, #ffd166 0%, #e8b84b 100%) !important;
+  border-color: #ffe08a !important;
+  color: #060b18 !important;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.32) !important;
+}
+
+thead.bg-forest-50 {
+  background-color: rgba(11, 21, 44, 0.96) !important;
+  color: var(--nl-gold) !important;
+}
+
+code {
+  background-color: rgba(255, 209, 102, 0.14);
+  color: #ffe394;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+}

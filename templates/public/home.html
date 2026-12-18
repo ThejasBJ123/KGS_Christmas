@@ -46,40 +46,40 @@
     }
   }
   .village-hero-bg {
-    background:
-      radial-gradient(circle at 22% 18%, rgba(225, 29, 72, 0.22), transparent 46%),
-      radial-gradient(circle at 78% 22%, rgba(245, 199, 126, 0.18), transparent 48%),
-      linear-gradient(180deg, #120c24 0%, #241033 55%, #38122b 100%);
+    background: radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.14), transparent 54%),
+      radial-gradient(circle at 12% 14%, rgba(147, 197, 253, 0.12), transparent 36%),
+      linear-gradient(180deg, #050a18 0%, #09132b 55%, #060d1f 100%);
   }
   .village-snow-ledge {
     height: 16px;
-    background: linear-gradient(180deg, #fff8fa 0%, #f3dbe6 100%);
-    box-shadow: 0 -8px 28px rgba(245, 199, 126, 0.28), 0 6px 24px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(180deg, #e5ecf6 0%, #b8c7dc 100%);
+    box-shadow: 0 -8px 28px rgba(219, 234, 254, 0.2), 0 6px 24px rgba(0, 0, 0, 0.65);
   }
   .charcoal-showcase-bg {
-    background: radial-gradient(circle at 50% 0%, rgba(190, 18, 60, 0.18), transparent 55%),
-      #120c24;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.08), transparent 55%),
+      #060b18;
   }
   .showcase-gold-frame {
-    border: 1px solid rgba(245, 199, 126, 0.32);
-    background: rgba(24, 12, 38, 0.78);
+    border: 1px solid rgba(255, 209, 102, 0.28);
+    background: rgba(11, 19, 41, 0.78);
+    box-shadow: 0 0 36px rgba(255, 209, 102, 0.06);
   }
   .showcase-card-surface {
-    background: linear-gradient(180deg, rgba(44, 17, 56, 0.88) 0%, rgba(18, 12, 36, 0.96) 100%);
-    border: 1px solid rgba(245, 199, 126, 0.28);
+    background: linear-gradient(180deg, rgba(16, 29, 58, 0.9) 0%, rgba(9, 17, 36, 0.96) 100%);
+    border: 1px solid rgba(255, 209, 102, 0.26);
   }
   .pill-crimson {
-    background: linear-gradient(135deg, #e11d48, #9f1239);
+    background: linear-gradient(135deg, #c0413f, #9e2831);
     color: #ffffff;
   }
   .pill-teal {
-    background: linear-gradient(135deg, #701a75, #4c1d95);
-    color: #fdf4ff;
-    border: 1px solid rgba(245, 199, 126, 0.35);
+    background: linear-gradient(135deg, #1b4d4a, #103533);
+    color: #e6f2ef;
+    border: 1px solid rgba(110, 231, 183, 0.24);
   }
   .pill-sand {
-    background: linear-gradient(135deg, #fde68a, #fb7185);
-    color: #120c24;
+    background: linear-gradient(135deg, #ffd166, #e8b84b);
+    color: #060b18;
   }
   @keyframes snowDriftCss {
     0% { transform: translate3d(0, -10%, 0); opacity: 0; }
@@ -467,7 +467,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/festive_3d.js' %}?v=3"></script>
+<script type="module" src="{% static 'js/festive_3d.js' %}?v=4"></script>
 <script src="{% static 'js/tilt_3d.js' %}"></script>
 <script src="{% static 'js/countdown.js' %}"></script>
 {% endblock %}

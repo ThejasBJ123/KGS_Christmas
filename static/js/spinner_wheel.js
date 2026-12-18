@@ -3,10 +3,10 @@
   if (!root) return;
 
   const SLICE_COLORS = [
-    { bg: "#9F1239", text: "#FFF5F7" },
-    { bg: "#1E1B4B", text: "#F8FAFC" },
-    { bg: "#701A75", text: "#FDF4FF" },
-    { bg: "#F5C77E", text: "#120C24" },
+    { bg: "#0F2547", text: "#FAF8F3" },
+    { bg: "#A62639", text: "#FAF8F3" },
+    { bg: "#F4C542", text: "#060B18" },
+    { bg: "#1B3B6F", text: "#FAF8F3" },
   ];
 
   let state = JSON.parse(root.getAttribute("data-initial-state") || "{}");
@@ -319,7 +319,7 @@
       const ang = ((i * 360) / 16 - 90) * (Math.PI / 180);
       const bx = 180 + Math.cos(ang) * 172;
       const by = 180 + Math.sin(ang) * 172;
-      const fill = i % 3 === 0 ? "#FDE68A" : i % 3 === 1 ? "#FB7185" : "#FFF5F7";
+      const fill = i % 3 === 0 ? "#FFD166" : i % 3 === 1 ? "#93C5FD" : "#FFF8E7";
       const cls = i % 2 === 0 ? "kgs-bulb-even" : "kgs-bulb-odd";
       return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="${fill}" class="${cls}" />`;
     }).join("");

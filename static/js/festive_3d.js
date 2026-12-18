@@ -28,7 +28,7 @@ if (container) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1b0e2a, 0.025);
+    scene.fog = new THREE.FogExp2(0x071024, 0.025);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 1.8, 12.4);
@@ -49,27 +49,27 @@ if (container) {
       return tex;
     }
 
-    // Lighting matching Arctic Aurora sky & warm village windows
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.92);
+    // Night-Light Illumination: cool moonlight + warm amber cottage glow
+    const ambientLight = new THREE.AmbientLight(0x8fa8d6, 0.78);
     scene.add(ambientLight);
 
-    const moonLight = new THREE.DirectionalLight(0xfde68a, 0.95);
+    const moonLight = new THREE.DirectionalLight(0xa5c4ff, 0.92);
     moonLight.position.set(-4, 9, 6);
     scene.add(moonLight);
 
-    const warmKeyLight = new THREE.PointLight(0xfde68a, 24, 28, 1.4);
+    const warmKeyLight = new THREE.PointLight(0xffcb77, 24, 28, 1.4);
     warmKeyLight.position.set(2.5, 4.5, 6.5);
     scene.add(warmKeyLight);
 
-    const auroraRimLight = new THREE.PointLight(0xfb7185, 16, 26, 1.5);
+    const auroraRimLight = new THREE.PointLight(0x60a5fa, 12, 26, 1.5);
     auroraRimLight.position.set(-5.5, 3.5, -2.5);
     scene.add(auroraRimLight);
 
-    const leftWindowGlow = new THREE.PointLight(0xff9f38, 10, 10, 1.5);
+    const leftWindowGlow = new THREE.PointLight(0xffa738, 13, 12, 1.45);
     leftWindowGlow.position.set(-2.5, -0.9, 1.4);
     scene.add(leftWindowGlow);
 
-    const rightWindowGlow = new THREE.PointLight(0xff9f38, 11, 11, 1.5);
+    const rightWindowGlow = new THREE.PointLight(0xffa738, 14, 12, 1.45);
     rightWindowGlow.position.set(2.6, -0.7, 1.5);
     scene.add(rightWindowGlow);
 
@@ -88,10 +88,10 @@ if (container) {
     updateLayout(width, height);
     scene.add(villageGroup);
 
-    // Shared Materials (Royal Velvet, Crimson & Champagne — Minimal Green)
+    // Shared Materials (Moonlit Night-Light Snow)
     const snowMat = new THREE.MeshStandardMaterial({
-      color: 0xfff7fa,
-      roughness: 0.82,
+      color: 0xe3ebf6,
+      roughness: 0.88,
       metalness: 0.05,
     });
     const pineDarkMat = new THREE.MeshStandardMaterial({

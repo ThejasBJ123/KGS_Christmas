@@ -117,8 +117,8 @@
         const isActive = b === btn;
         b.setAttribute("aria-pressed", String(isActive));
         b.className = isActive
-          ? "gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900 bg-forest-900 px-4 py-2.5 text-sm font-bold text-gold-300 shadow-sm transition"
-          : "gender-btn flex items-center justify-center gap-2 rounded-xl border border-forest-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50";
+          ? "gender-btn-active flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold shadow-sm transition"
+          : "gender-btn flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition";
       });
     });
   });
