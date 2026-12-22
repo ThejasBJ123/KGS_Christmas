@@ -192,6 +192,7 @@
           <button type="button" id="btn-toggle-emp-partners" class="btn-secondary">Show Secret Partners</button>
           <button type="button" id="btn-auto-assign" class="btn-gold">Auto-Assign Secret Partners</button>
           <button type="button" id="btn-spin-again" class="btn-gold hidden">Spin Again</button>
+          <button type="button" id="btn-undo-spin-again" class="btn-secondary hidden">Undo Spin Again (Restore Previous)</button>
           <button type="button" id="btn-finalize-bar" class="btn-gold hidden">Finalize & Enable Spin</button>
           <span id="badge-finalized-locked" class="hidden inline-flex items-center gap-1.5 rounded-xl bg-forest-100 px-3.5 py-2 text-xs font-bold text-forest-800">
             Finalized & Locked
@@ -416,5 +417,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/admin_portal.js' %}?v=4"></script>
+<script src="{% static 'js/admin_portal.js' %}?v=5"></script>
 {% endblock %}

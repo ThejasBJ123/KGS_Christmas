@@ -310,6 +310,15 @@
       );
     }
 
+    const undoSpinBtn = document.getElementById("btn-undo-spin-again");
+    if (undoSpinBtn) {
+      const prevVer = currentEvent?.previousAssignmentVersion;
+      undoSpinBtn.classList.toggle("hidden", !prevVer);
+      if (prevVer) {
+        undoSpinBtn.textContent = `Undo Spin Again (Restore v${prevVer})`;
+      }
+    }
+
     const finBtn = document.getElementById("btn-finalize-bar");
     if (finBtn) {
       finBtn.classList.toggle(
@@ -613,12 +622,41 @@
   document.getElementById("btn-spin-again")?.addEventListener("click", (e) =>
     withBusy(e.currentTarget, async () => {
       if (!currentEvent) return;
+      if (
+        !window.confirm(
+          "Are you sure you want to run Spin Again? This assigns new Secret Partners and resets all employee spins."
+        )
+      ) {
+        return;
+      }
       const res = await window.kgsApiFetch(
         `/api/admin/events/${currentEvent.id}/reset-spins`,
         { method: "POST", body: JSON.stringify({}) }
       );
       const data = await res.json();
       if (!res.ok) return showBanner("err", data.error || "Spin Again failed.");
+      showBanner("ok", data.message);
+      await refreshAll();
+    })
+  );
+
+  document.getElementById("btn-undo-spin-again")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!currentEvent) return;
+      const prevVer = currentEvent.previousAssignmentVersion;
+      if (
+        !window.confirm(
+          `Undo the last Spin Again and restore previous Secret Partner draw (v${prevVer}) along with original employee spin results?`
+        )
+      ) {
+        return;
+      }
+      const res = await window.kgsApiFetch(
+        `/api/admin/events/${currentEvent.id}/undo-spin-again`,
+        { method: "POST", body: JSON.stringify({}) }
+      );
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Undo Spin Again failed.");
       showBanner("ok", data.message);
       await refreshAll();
     })

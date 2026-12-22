@@ -186,6 +186,19 @@ class EndToEndFlowTests(TestCase):
         spin_new = emp.post("/api/employee/secret-santa").json()
         self.assertNotEqual(spin_new["targetName"], first_partner)
 
+        # Admin clicks Undo Spin Again -> restores previous draw (v1) and original spin result
+        dash_before_undo = adm.get("/api/admin/dashboard").json()["event"]
+        self.assertEqual(dash_before_undo["activeAssignmentVersion"], 2)
+        self.assertEqual(dash_before_undo["previousAssignmentVersion"], 1)
+
+        undo_res = adm.post(f"/api/admin/events/{event.id}/undo-spin-again")
+        self.assertEqual(undo_res.status_code, 200)
+        self.assertEqual(undo_res.json()["version"], 1)
+
+        ss_restored = emp.get("/api/employee/secret-santa").json()
+        self.assertTrue(ss_restored["hasSpun"])
+        self.assertEqual(ss_restored["recipient"]["fullName"], first_partner)
+
         # Report CSV export works
         rep = adm.get("/api/admin/reports/export")
         self.assertEqual(rep.status_code, 200)

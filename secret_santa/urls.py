@@ -93,6 +93,11 @@ urlpatterns = [
         "api_admin_event_reset_spins",
     ),
     opt_path(
+        "api/admin/events/(?P<event_id>\d+)/undo-spin-again",
+        views_admin.api_admin_event_undo_spin_again,
+        "api_admin_event_undo_spin_again",
+    ),
+    opt_path(
         "api/admin/events/(?P<event_id>\d+)/assignments",
         views_admin.api_admin_event_assignments,
         "api_admin_event_assignments",

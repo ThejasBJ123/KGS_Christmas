@@ -51,6 +51,16 @@ def _parse_iso_dt(value: str) -> datetime:
 
 
 def _serialize_event(ev: Event) -> dict:
+    prev_version = (
+        Assignment.objects.filter(
+            event=ev, assignment_version__lt=ev.active_assignment_version
+        )
+        .order_by("-assignment_version")
+        .values_list("assignment_version", flat=True)
+        .first()
+        if ev.active_assignment_version > 1
+        else None
+    )
     return {
         "id": ev.id,
         "eventName": ev.event_name,
@@ -69,6 +79,7 @@ def _serialize_event(ev: Event) -> dict:
         if ev.spinner_unlock_at
         else None,
         "activeAssignmentVersion": ev.active_assignment_version,
+        "previousAssignmentVersion": prev_version,
         "isCurrent": ev.is_current,
         "finalizedAt": ev.finalized_at.isoformat() if ev.finalized_at else None,
     }
@@ -944,6 +955,63 @@ def api_admin_event_reset_spins(request, event_id: int):
             "version": next_version,
             "participantCount": len(participants),
             "message": f"Spin Again complete! New Secret Partner names assigned (v{next_version}, no repeats) and employee spins reset.",
+        }
+    )
+
+
+@require_POST
+def api_admin_event_undo_spin_again(request, event_id: int):
+    admin = get_authenticated_admin(request)
+    if not admin:
+        return JsonResponse({"error": "Unauthorized"}, status=401)
+
+    ev = Event.objects.filter(id=event_id).first()
+    if not ev or ev.active_assignment_version <= 1:
+        return JsonResponse(
+            {"error": "No previous Secret Partner draw exists to restore."},
+            status=400,
+        )
+
+    prev_version = (
+        Assignment.objects.filter(
+            event=ev, assignment_version__lt=ev.active_assignment_version
+        )
+        .order_by("-assignment_version")
+        .values_list("assignment_version", flat=True)
+        .first()
+    )
+    if not prev_version:
+        return JsonResponse(
+            {"error": "No previous Secret Partner draw exists to restore."},
+            status=400,
+        )
+
+    old_version = ev.active_assignment_version
+    keep_finalized = ev.status in ("FINALIZED", "COMPLETED")
+
+    with transaction.atomic():
+        Assignment.objects.filter(event=ev, assignment_version=old_version).delete()
+        if keep_finalized:
+            Assignment.objects.filter(
+                event=ev, assignment_version=prev_version
+            ).update(is_finalized=True)
+
+        ev.active_assignment_version = prev_version
+        ev.save(update_fields=["active_assignment_version", "updated_at"])
+
+        AssignmentHistory.objects.create(
+            event=ev,
+            admin=admin,
+            action_type="UNDO_SPIN_AGAIN",
+            assignment_version=prev_version,
+            change_reason=f"Undo Spin Again: restored previous Secret Partner draw (v{prev_version}) and original employee spin results (reverted v{old_version})",
+        )
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "version": prev_version,
+            "message": f"Restored previous draw (v{prev_version}) and original employee spin results!",
         }
     )
 
