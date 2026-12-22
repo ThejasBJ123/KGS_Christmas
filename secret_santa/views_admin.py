@@ -986,6 +986,95 @@ def api_admin_event_reset_spins(request, event_id: int):
 
 
 @require_POST
+def api_admin_event_assign_new(request, event_id: int):
+    admin = get_authenticated_admin(request)
+    if not admin:
+        return JsonResponse({"error": "Unauthorized"}, status=401)
+
+    ev = Event.objects.filter(id=event_id).first()
+    if not ev or ev.active_assignment_version == 0:
+        return JsonResponse(
+            {
+                "error": "No active draw exists yet. Click 'Auto-Assign Secret Partners' first."
+            },
+            status=400,
+        )
+
+    existing_rows = list(
+        Assignment.objects.filter(
+            event=ev, assignment_version=ev.active_assignment_version
+        )
+    )
+    if not existing_rows:
+        return JsonResponse(
+            {
+                "error": "No active draw exists yet. Click 'Auto-Assign Secret Partners' first."
+            },
+            status=400,
+        )
+
+    participants = list(get_eligible_participants(ev.id))
+    assigned_ids = {a.giver_id for a in existing_rows} | {
+        a.recipient_id for a in existing_rows
+    }
+    unassigned = [p for p in participants if p.employee_id not in assigned_ids]
+
+    if len(unassigned) < 2:
+        return JsonResponse(
+            {
+                "error": (
+                    "At least 2 newly registered (unassigned) employees are required to assign "
+                    "Secret Partners among new joiners without changing existing locked partners."
+                )
+            },
+            status=400,
+        )
+
+    new_ids = [p.employee_id for p in unassigned]
+    draw_pairs, _ = generate_derangement(new_ids, [])
+    keep_finalized = ev.status in ("FINALIZED", "COMPLETED")
+    max_draw = max((p.draw_number or 0 for p in participants), default=0)
+
+    with transaction.atomic():
+        for pair in draw_pairs:
+            Assignment.objects.create(
+                event=ev,
+                giver_id=pair.giver_id,
+                recipient_id=pair.recipient_id,
+                assignment_version=ev.active_assignment_version,
+                is_finalized=keep_finalized,
+                revealed_at=None,
+            )
+        for idx, part in enumerate(unassigned, start=1):
+            part.draw_number = max_draw + idx
+            part.save(update_fields=["draw_number"])
+
+        AssignmentHistory.objects.create(
+            event=ev,
+            admin=admin,
+            action_type="ASSIGN_NEW_ONLY",
+            assignment_version=ev.active_assignment_version,
+            change_reason=(
+                f"Assigned Secret Partners among {len(unassigned)} newly registered employee(s) "
+                f"while keeping {len(existing_rows)} existing Secret Partner(s) locked"
+            ),
+        )
+
+    return JsonResponse(
+        {
+            "ok": True,
+            "addedCount": len(unassigned),
+            "lockedCount": len(existing_rows),
+            "version": ev.active_assignment_version,
+            "message": (
+                f"Assigned Secret Partners among {len(unassigned)} newly registered employee(s)! "
+                f"All {len(existing_rows)} existing Secret Partners remain locked and unchanged."
+            ),
+        }
+    )
+
+
+@require_POST
 def api_admin_event_restore_draw(request, event_id: int):
     admin = get_authenticated_admin(request)
     if not admin:
@@ -1152,6 +1241,10 @@ def api_admin_event_assignments(request, event_id: int):
     )
 
     draw_num_map = {p.employee_id: p.draw_number for p in participants}
+    assigned_giver_ids = {a.giver_id for a in assignments}
+    unassigned_participants = [
+        p for p in participants if p.employee_id not in assigned_giver_ids
+    ]
     validation = (
         validate_assignments(
             [p.employee_id for p in participants],
@@ -1179,6 +1272,15 @@ def api_admin_event_assignments(request, event_id: int):
                     "drawNumber": p.draw_number,
                 }
                 for p in participants
+            ],
+            "unassignedParticipants": [
+                {
+                    "id": p.employee.id,
+                    "employeeCode": p.employee.employee_code,
+                    "fullName": p.employee.full_name,
+                    "batch": p.employee.batch or p.employee.department,
+                }
+                for p in unassigned_participants
             ],
             "assignments": [
                 {

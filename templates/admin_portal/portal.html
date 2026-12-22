@@ -181,6 +181,13 @@
         <button type="button" id="btn-finalize-banner" class="btn-gold shrink-0">Finalize & Enable Spin</button>
       </div>
 
+      <div id="new-unassigned-banner" class="hidden flex flex-col justify-between gap-3 rounded-xl border border-gold-400 bg-gold-100/70 px-5 py-3.5 text-sm text-forest-950 sm:flex-row sm:items-center">
+        <div id="unassigned-banner-text">
+          Newly registered employees do not have a Secret Partner yet. Existing assigned partners remain locked.
+        </div>
+        <button type="button" id="btn-assign-new-banner" class="btn-gold shrink-0">Assign New Employees Only</button>
+      </div>
+
       <div class="festive-card flex flex-col justify-between gap-4 border-gold-400/50 p-5 lg:flex-row lg:items-center">
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-crimson-600">Secret Partner Assignment (No-Repeat Rule)</div>
@@ -192,6 +199,7 @@
         <div class="flex flex-wrap gap-2.5">
           <button type="button" id="btn-toggle-emp-partners" class="btn-secondary">Show Secret Partners</button>
           <button type="button" id="btn-restore-previous" class="btn-secondary hidden">Before Partners / Undo Spin Again</button>
+          <button type="button" id="btn-assign-new-bar" class="btn-primary hidden">Assign New Employees Only</button>
           <button type="button" id="btn-auto-assign" class="btn-gold">Auto-Assign Secret Partners</button>
           <button type="button" id="btn-spin-again" class="btn-gold hidden">Spin Again</button>
           <button type="button" id="btn-finalize-bar" class="btn-gold hidden">Finalize & Enable Spin</button>
@@ -461,5 +469,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/admin_portal.js' %}?v=5"></script>
+<script src="{% static 'js/admin_portal.js' %}?v=6"></script>
 {% endblock %}

@@ -210,6 +210,57 @@ class EndToEndFlowTests(TestCase):
         self.assertTrue(ss_restored["hasSpun"])
         self.assertEqual(ss_restored["recipient"]["fullName"], first_partner)
 
+        # Latecomer / post-finalization registration: assign ONLY newly registered employees without changing locked partners
+        late1 = Client()
+        late1.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Late Joiner One",
+                    "email": "late1@example.com",
+                    "phone": "9000000001",
+                    "batch": "Intern Batch 4",
+                    "gender": "Male",
+                    "password": "1111",
+                }
+            ),
+            content_type="application/json",
+        )
+        # Only 1 unassigned -> 400
+        self.assertEqual(adm.post(f"/api/admin/events/{event.id}/assign-new").status_code, 400)
+
+        late2 = Client()
+        late2.post(
+            "/api/auth/register",
+            data=json.dumps(
+                {
+                    "fullName": "Late Joiner Two",
+                    "email": "late2@example.com",
+                    "phone": "9000000002",
+                    "batch": "Intern Batch 4",
+                    "gender": "Female",
+                    "password": "2222",
+                }
+            ),
+            content_type="application/json",
+        )
+        assign_new_res = adm.post(f"/api/admin/events/{event.id}/assign-new")
+        self.assertEqual(assign_new_res.status_code, 200)
+        self.assertEqual(assign_new_res.json()["addedCount"], 2)
+
+        # Existing spun employee Aarav still has exact same locked partner & spin status
+        aarav_still = emp.get("/api/employee/secret-santa").json()
+        self.assertTrue(aarav_still["hasSpun"])
+        self.assertEqual(aarav_still["recipient"]["fullName"], first_partner)
+
+        # New joiners spin strictly among themselves
+        late1_spin = late1.post("/api/employee/secret-santa").json()
+        self.assertTrue(late1_spin["ok"])
+        self.assertEqual(late1_spin["targetName"], "Late Joiner Two")
+        late2_spin = late2.post("/api/employee/secret-santa").json()
+        self.assertTrue(late2_spin["ok"])
+        self.assertEqual(late2_spin["targetName"], "Late Joiner One")
+
         # Running Spin Again after restoring v1 creates v3 cleanly without version collision
         respin_v3 = adm.post(f"/api/admin/events/{event.id}/reset-spins")
         self.assertEqual(respin_v3.status_code, 200)

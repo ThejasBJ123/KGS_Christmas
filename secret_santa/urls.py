@@ -93,6 +93,11 @@ urlpatterns = [
         "api_admin_event_reset_spins",
     ),
     opt_path(
+        "api/admin/events/(?P<event_id>\d+)/assign-new",
+        views_admin.api_admin_event_assign_new,
+        "api_admin_event_assign_new",
+    ),
+    opt_path(
         "api/admin/events/(?P<event_id>\d+)/restore-draw",
         views_admin.api_admin_event_restore_draw,
         "api_admin_event_restore_draw",

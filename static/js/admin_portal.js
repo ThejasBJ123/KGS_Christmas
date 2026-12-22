@@ -29,6 +29,7 @@
   let showSecretPartners = false;
   let availableVersions = [];
   let previousVersion = null;
+  let unassignedParticipants = [];
   let rdPreviewRows = [];
   let rdShowNames = true;
 
@@ -144,6 +145,7 @@
       history = aData.history || [];
       availableVersions = aData.availableVersions || [];
       previousVersion = aData.previousVersion ?? null;
+      unassignedParticipants = aData.unassignedParticipants || [];
     }
     if (eRes.ok) {
       const eData = await eRes.json();
@@ -329,6 +331,32 @@
     if (restoreRepBtn) {
       restoreRepBtn.classList.toggle("hidden", !hasPrevDraw);
       restoreRepBtn.textContent = prevLabel;
+    }
+
+    const hasNewUnassigned =
+      assignments.length > 0 && unassignedParticipants.length > 0;
+    const newBanner = document.getElementById("new-unassigned-banner");
+    const newBannerTxt = document.getElementById("unassigned-banner-text");
+    const assignNewBannerBtn = document.getElementById("btn-assign-new-banner");
+    const assignNewBarBtn = document.getElementById("btn-assign-new-bar");
+    if (newBanner) newBanner.classList.toggle("hidden", !hasNewUnassigned);
+    if (newBannerTxt && hasNewUnassigned) {
+      const namesPreview = unassignedParticipants
+        .slice(0, 4)
+        .map((p) => p.fullName)
+        .join(", ");
+      const extra =
+        unassignedParticipants.length > 4
+          ? ` +${unassignedParticipants.length - 4} more`
+          : "";
+      newBannerTxt.innerHTML = `<strong>${unassignedParticipants.length} Newly Registered Employee(s):</strong> ${esc(namesPreview)}${esc(extra)}. Click to assign Secret Partners among them without changing any existing locked partners!`;
+    }
+    if (assignNewBannerBtn) {
+      assignNewBannerBtn.textContent = `Assign ${unassignedParticipants.length} New Joiner(s) Only`;
+    }
+    if (assignNewBarBtn) {
+      assignNewBarBtn.classList.toggle("hidden", !hasNewUnassigned);
+      assignNewBarBtn.textContent = `Assign New Only (${unassignedParticipants.length})`;
     }
 
     const finBtn = document.getElementById("btn-finalize-bar");
@@ -723,6 +751,25 @@
       await refreshAll();
     })
   );
+
+  const runAssignNewOnly = (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!currentEvent) return;
+      const res = await window.kgsApiFetch(
+        `/api/admin/events/${currentEvent.id}/assign-new`,
+        { method: "POST", body: JSON.stringify({}) }
+      );
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Assigning new employees failed.");
+      showBanner("ok", data.message);
+      await refreshAll();
+    });
+  document
+    .getElementById("btn-assign-new-banner")
+    ?.addEventListener("click", runAssignNewOnly);
+  document
+    .getElementById("btn-assign-new-bar")
+    ?.addEventListener("click", runAssignNewOnly);
 
   document.getElementById("btn-admin-logout")?.addEventListener("click", async () => {
     await window.kgsApiFetch("/api/auth/logout", { method: "POST" });
