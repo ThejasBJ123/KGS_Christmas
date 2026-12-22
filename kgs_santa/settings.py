@@ -95,7 +95,8 @@ if _database_url.startswith(("postgres://", "postgresql://")):
     DATABASES = {
         "default": dj_database_url.parse(
             _database_url,
-            conn_max_age=600,
+            conn_max_age=60,
+            conn_health_checks=True,
             ssl_require=_ssl_require,
         )
     }
