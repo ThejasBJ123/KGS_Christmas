@@ -215,6 +215,19 @@ class EndToEndFlowTests(TestCase):
         self.assertEqual(respin_v3.status_code, 200)
         self.assertEqual(respin_v3.json()["version"], 3)
 
+        # Simulate Render v5 Spin Again and verify 0005 migration undoes v5 back to v4
+        import importlib
+        from django.apps import apps as django_apps
+
+        adm.post(f"/api/admin/events/{event.id}/reset-spins")  # v4
+        adm.post(f"/api/admin/events/{event.id}/reset-spins")  # v5
+        event.refresh_from_db()
+        self.assertEqual(event.active_assignment_version, 5)
+        mig0005 = importlib.import_module("secret_santa.migrations.0005_undo_render_v5_to_v4")
+        mig0005.undo_v5_spin_again(django_apps, None)
+        event.refresh_from_db()
+        self.assertEqual(event.active_assignment_version, 4)
+
         # Report CSV export works
         rep = adm.get("/api/admin/reports/export")
         self.assertEqual(rep.status_code, 200)
