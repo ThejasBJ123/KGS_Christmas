@@ -139,6 +139,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-toggle-report-partners" class="btn-secondary px-3 py-1.5 text-xs">Show Secret Partners</button>
+            <button type="button" id="btn-open-restore-from-report" class="btn-secondary hidden px-3 py-1.5 text-xs">Before Partners / Restore Draw</button>
             <button type="button" id="btn-retry-emails" class="btn-secondary hidden px-3 py-1.5 text-xs">Retry Failed Emails</button>
           </div>
         </div>
@@ -190,9 +191,9 @@
         </div>
         <div class="flex flex-wrap gap-2.5">
           <button type="button" id="btn-toggle-emp-partners" class="btn-secondary">Show Secret Partners</button>
+          <button type="button" id="btn-restore-previous" class="btn-secondary hidden">Before Partners / Undo Spin Again</button>
           <button type="button" id="btn-auto-assign" class="btn-gold">Auto-Assign Secret Partners</button>
           <button type="button" id="btn-spin-again" class="btn-gold hidden">Spin Again</button>
-          <button type="button" id="btn-undo-spin-again" class="btn-secondary hidden">Undo Spin Again (Restore Previous)</button>
           <button type="button" id="btn-finalize-bar" class="btn-gold hidden">Finalize & Enable Spin</button>
           <span id="badge-finalized-locked" class="hidden inline-flex items-center gap-1.5 rounded-xl bg-forest-100 px-3.5 py-2 text-xs font-bold text-forest-800">
             Finalized & Locked
@@ -260,6 +261,49 @@
       </div>
     </section>
   </main>
+
+  <!-- BEFORE SECRET PARTNERS / RESTORE DRAW MODAL -->
+  <div id="modal-restore-draw" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl" style="max-height: 90vh; overflow-y: auto;">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-forest-950">Before Secret Partners &amp; Undo Spin Again</h3>
+          <p class="mt-1 text-xs text-forest-900/70">
+            Preview any previous draw assigned before you clicked <strong>Spin Again</strong>, and restore it anytime.
+          </p>
+        </div>
+        <button type="button" id="btn-rd-toggle-names" class="btn-secondary px-3 py-1.5 text-xs">Hide Names</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <label for="rd-version-select" class="text-xs font-semibold uppercase text-forest-900">Select Saved Draw:</label>
+        <select id="rd-version-select" class="input-field w-full flex-1" style="min-width: 200px;"></select>
+      </div>
+
+      <div class="mt-4 overflow-x-auto rounded-xl border border-forest-900/15" style="max-height: 44vh; overflow-y: auto;">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-forest-900/10 bg-forest-50 uppercase text-forest-900/70">
+            <tr>
+              <th class="px-3 py-2.5">Employee</th>
+              <th class="px-3 py-2.5">Before Secret Partner</th>
+              <th class="px-3 py-2.5">Spin State</th>
+            </tr>
+          </thead>
+          <tbody id="rd-preview-body" class="divide-y divide-forest-900/10"></tbody>
+        </table>
+      </div>
+
+      <label class="mt-4 flex items-center gap-2 text-xs text-forest-900">
+        <input id="rd-reset-spins" type="checkbox" />
+        Reset employee spins so everyone can spin again with the restored partners
+      </label>
+
+      <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button type="button" id="btn-cancel-restore-draw" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-confirm-restore-draw" class="btn-gold">Restore This Draw</button>
+      </div>
+    </div>
+  </div>
 
   <!-- EDIT SECRET PARTNER MODAL -->
   <div id="modal-edit-partner" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4">

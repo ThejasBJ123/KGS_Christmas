@@ -93,9 +93,9 @@ urlpatterns = [
         "api_admin_event_reset_spins",
     ),
     opt_path(
-        "api/admin/events/(?P<event_id>\d+)/undo-spin-again",
-        views_admin.api_admin_event_undo_spin_again,
-        "api_admin_event_undo_spin_again",
+        "api/admin/events/(?P<event_id>\d+)/restore-draw",
+        views_admin.api_admin_event_restore_draw,
+        "api_admin_event_restore_draw",
     ),
     opt_path(
         "api/admin/events/(?P<event_id>\d+)/assignments",

@@ -186,18 +186,34 @@ class EndToEndFlowTests(TestCase):
         spin_new = emp.post("/api/employee/secret-santa").json()
         self.assertNotEqual(spin_new["targetName"], first_partner)
 
-        # Admin clicks Undo Spin Again -> restores previous draw (v1) and original spin result
-        dash_before_undo = adm.get("/api/admin/dashboard").json()["event"]
-        self.assertEqual(dash_before_undo["activeAssignmentVersion"], 2)
-        self.assertEqual(dash_before_undo["previousAssignmentVersion"], 1)
+        # Admin can inspect before Secret Partners (v1) and restore back to v1
+        assign_meta = adm.get(f"/api/admin/events/{event.id}/assignments?version=1").json()
+        self.assertEqual(assign_meta["previousVersion"], 1)
+        self.assertEqual(len(assign_meta["availableVersions"]), 2)
+        aarav_prev = next(
+            p["recipient"]["fullName"]
+            for p in assign_meta["previewAssignments"]
+            if p["giver"]["fullName"] == "Aarav Menon"
+        )
+        self.assertEqual(aarav_prev, first_partner)
 
-        undo_res = adm.post(f"/api/admin/events/{event.id}/undo-spin-again")
-        self.assertEqual(undo_res.status_code, 200)
-        self.assertEqual(undo_res.json()["version"], 1)
+        emp_rows = adm.get("/api/admin/employees?q=Aarav").json()["employees"]
+        self.assertEqual(emp_rows[0]["beforeSecretPartner"]["fullName"], first_partner)
 
+        restore_res = adm.post(
+            f"/api/admin/events/{event.id}/restore-draw",
+            data=json.dumps({"version": 1, "resetSpins": False}),
+            content_type="application/json",
+        )
+        self.assertEqual(restore_res.status_code, 200)
         ss_restored = emp.get("/api/employee/secret-santa").json()
         self.assertTrue(ss_restored["hasSpun"])
         self.assertEqual(ss_restored["recipient"]["fullName"], first_partner)
+
+        # Running Spin Again after restoring v1 creates v3 cleanly without version collision
+        respin_v3 = adm.post(f"/api/admin/events/{event.id}/reset-spins")
+        self.assertEqual(respin_v3.status_code, 200)
+        self.assertEqual(respin_v3.json()["version"], 3)
 
         # Report CSV export works
         rep = adm.get("/api/admin/reports/export")

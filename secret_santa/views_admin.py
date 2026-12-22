@@ -4,7 +4,7 @@ from datetime import datetime
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Max, Min, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -51,16 +51,6 @@ def _parse_iso_dt(value: str) -> datetime:
 
 
 def _serialize_event(ev: Event) -> dict:
-    prev_version = (
-        Assignment.objects.filter(
-            event=ev, assignment_version__lt=ev.active_assignment_version
-        )
-        .order_by("-assignment_version")
-        .values_list("assignment_version", flat=True)
-        .first()
-        if ev.active_assignment_version > 1
-        else None
-    )
     return {
         "id": ev.id,
         "eventName": ev.event_name,
@@ -79,7 +69,6 @@ def _serialize_event(ev: Event) -> dict:
         if ev.spinner_unlock_at
         else None,
         "activeAssignmentVersion": ev.active_assignment_version,
-        "previousAssignmentVersion": prev_version,
         "isCurrent": ev.is_current,
         "finalizedAt": ev.finalized_at.isoformat() if ev.finalized_at else None,
     }
@@ -205,6 +194,8 @@ def api_admin_employees(request):
         current_event = get_current_event()
         part_map = {}
         pair_map = {}
+        prev_pair_map = {}
+        prev_version = None
         if current_event:
             emp_ids = [e.id for e in rows]
             for p in EventParticipant.objects.filter(
@@ -218,10 +209,28 @@ def api_admin_employees(request):
             ).select_related("recipient"):
                 pair_map[a.giver_id] = a
 
+            prev_version = (
+                Assignment.objects.filter(
+                    event=current_event,
+                    assignment_version__lt=current_event.active_assignment_version,
+                )
+                .order_by("-assignment_version")
+                .values_list("assignment_version", flat=True)
+                .first()
+            )
+            if prev_version:
+                for a in Assignment.objects.filter(
+                    event=current_event,
+                    assignment_version=prev_version,
+                    giver_id__in=emp_ids,
+                ).select_related("recipient"):
+                    prev_pair_map[a.giver_id] = a
+
         result = []
         for emp in rows:
             part = part_map.get(emp.id)
             pair = pair_map.get(emp.id)
+            prev_pair = prev_pair_map.get(emp.id)
             result.append(
                 {
                     "id": emp.id,
@@ -256,6 +265,15 @@ def api_admin_employees(request):
                         else None,
                     }
                     if pair
+                    else None,
+                    "beforeSecretPartner": {
+                        "id": prev_pair.recipient.id,
+                        "employeeCode": prev_pair.recipient.employee_code,
+                        "fullName": prev_pair.recipient.full_name,
+                        "batch": prev_pair.recipient.batch or prev_pair.recipient.department,
+                        "version": prev_version,
+                    }
+                    if prev_pair
                     else None,
                 }
             )
@@ -846,7 +864,11 @@ def api_admin_event_generate(request, event_id: int):
     ]
     participant_ids = [p.employee_id for p in participants]
     draw_pairs, draw_numbers = generate_derangement(participant_ids, previous_pairs)
-    next_version = ev.active_assignment_version + 1
+    max_existing = (
+        Assignment.objects.filter(event=ev).aggregate(m=Max("assignment_version"))["m"]
+        or 0
+    )
+    next_version = max(ev.active_assignment_version, max_existing) + 1
     is_regen = ev.active_assignment_version > 0
 
     with transaction.atomic():
@@ -919,7 +941,11 @@ def api_admin_event_reset_spins(request, event_id: int):
     )
     participant_ids = [p.employee_id for p in participants]
     draw_pairs, draw_numbers = generate_derangement(participant_ids, previous_pairs)
-    next_version = ev.active_assignment_version + 1
+    max_existing = (
+        Assignment.objects.filter(event=ev).aggregate(m=Max("assignment_version"))["m"]
+        or 0
+    )
+    next_version = max(ev.active_assignment_version, max_existing) + 1
     keep_finalized = ev.status in ("FINALIZED", "COMPLETED")
 
     with transaction.atomic():
@@ -960,58 +986,88 @@ def api_admin_event_reset_spins(request, event_id: int):
 
 
 @require_POST
-def api_admin_event_undo_spin_again(request, event_id: int):
+def api_admin_event_restore_draw(request, event_id: int):
     admin = get_authenticated_admin(request)
     if not admin:
         return JsonResponse({"error": "Unauthorized"}, status=401)
 
     ev = Event.objects.filter(id=event_id).first()
-    if not ev or ev.active_assignment_version <= 1:
-        return JsonResponse(
-            {"error": "No previous Secret Partner draw exists to restore."},
-            status=400,
-        )
+    if not ev:
+        return JsonResponse({"error": "Event not found."}, status=404)
 
-    prev_version = (
-        Assignment.objects.filter(
-            event=ev, assignment_version__lt=ev.active_assignment_version
-        )
-        .order_by("-assignment_version")
+    data = _parse_json(request) or {}
+    reset_spins = bool(data.get("resetSpins", False))
+    requested_version = data.get("version")
+
+    all_versions = list(
+        Assignment.objects.filter(event=ev)
         .values_list("assignment_version", flat=True)
-        .first()
+        .distinct()
+        .order_by("-assignment_version")
     )
-    if not prev_version:
+    if requested_version is not None:
+        try:
+            target_version = int(requested_version)
+        except (TypeError, ValueError):
+            return JsonResponse({"error": "Invalid draw version."}, status=400)
+    else:
+        lower = [v for v in all_versions if v < ev.active_assignment_version]
+        other = [v for v in all_versions if v != ev.active_assignment_version]
+        target_version = lower[0] if lower else (other[0] if other else None)
+
+    if not target_version or target_version not in all_versions:
         return JsonResponse(
-            {"error": "No previous Secret Partner draw exists to restore."},
+            {"error": "No previous Secret Partner draw found to restore."}, status=404
+        )
+
+    if target_version == ev.active_assignment_version:
+        return JsonResponse(
+            {"error": f"Draw v{target_version} is already active."}, status=400
+        )
+
+    target_rows = list(
+        Assignment.objects.filter(event=ev, assignment_version=target_version)
+    )
+    participants = list(get_eligible_participants(ev.id))
+    validation = validate_assignments(
+        [p.employee_id for p in participants],
+        [AssignmentPair(a.giver_id, a.recipient_id) for a in target_rows],
+    )
+    if not validation["valid"]:
+        return JsonResponse(
+            {
+                "error": f"Cannot restore draw v{target_version} because current participants changed: {'; '.join(validation['errors'])}"
+            },
             status=400,
         )
 
-    old_version = ev.active_assignment_version
+    prev_active = ev.active_assignment_version
     keep_finalized = ev.status in ("FINALIZED", "COMPLETED")
-
     with transaction.atomic():
-        Assignment.objects.filter(event=ev, assignment_version=old_version).delete()
-        if keep_finalized:
-            Assignment.objects.filter(
-                event=ev, assignment_version=prev_version
-            ).update(is_finalized=True)
-
-        ev.active_assignment_version = prev_version
+        qs = Assignment.objects.filter(event=ev, assignment_version=target_version)
+        if reset_spins:
+            qs.update(is_finalized=keep_finalized, revealed_at=None)
+        else:
+            qs.update(is_finalized=keep_finalized)
+        ev.active_assignment_version = target_version
         ev.save(update_fields=["active_assignment_version", "updated_at"])
-
         AssignmentHistory.objects.create(
             event=ev,
             admin=admin,
-            action_type="UNDO_SPIN_AGAIN",
-            assignment_version=prev_version,
-            change_reason=f"Undo Spin Again: restored previous Secret Partner draw (v{prev_version}) and original employee spin results (reverted v{old_version})",
+            action_type="RESTORE",
+            assignment_version=target_version,
+            change_reason=(
+                f"Restored previous Secret Partners draw v{target_version} (reverted from v{prev_active})"
+                + (" and reset spins" if reset_spins else " keeping prior spin states")
+            ),
         )
 
     return JsonResponse(
         {
             "ok": True,
-            "version": prev_version,
-            "message": f"Restored previous draw (v{prev_version}) and original employee spin results!",
+            "version": target_version,
+            "previousActive": prev_active,
+            "message": f"Restored before Secret Partners from draw v{target_version}!",
         }
     )
 
@@ -1038,6 +1094,57 @@ def api_admin_event_assignments(request, event_id: int):
         if ev.active_assignment_version > 0
         else []
     )
+    version_rows = list(
+        Assignment.objects.filter(event=ev)
+        .values("assignment_version")
+        .annotate(
+            count=Count("id"),
+            spun_count=Count("revealed_at"),
+            created_at=Min("created_at"),
+        )
+        .order_by("-assignment_version")
+    )
+    all_v_nums = [r["assignment_version"] for r in version_rows]
+    lower_vs = [v for v in all_v_nums if v < ev.active_assignment_version]
+    other_vs = [v for v in all_v_nums if v != ev.active_assignment_version]
+    previous_version = lower_vs[0] if lower_vs else (other_vs[0] if other_vs else None)
+
+    req_ver_raw = request.GET.get("version")
+    preview_version = None
+    preview_assignments = []
+    if req_ver_raw:
+        try:
+            preview_version = int(req_ver_raw)
+        except ValueError:
+            preview_version = None
+    elif previous_version is not None:
+        preview_version = previous_version
+
+    if preview_version is not None:
+        preview_rows = list(
+            Assignment.objects.filter(event=ev, assignment_version=preview_version)
+            .select_related("giver", "recipient")
+            .order_by("giver__full_name")
+        )
+        preview_assignments = [
+            {
+                "giverId": a.giver_id,
+                "recipientId": a.recipient_id,
+                "revealedAt": a.revealed_at.isoformat() if a.revealed_at else None,
+                "giver": {
+                    "employeeCode": a.giver.employee_code,
+                    "fullName": a.giver.full_name,
+                    "batch": a.giver.batch or a.giver.department,
+                },
+                "recipient": {
+                    "employeeCode": a.recipient.employee_code,
+                    "fullName": a.recipient.full_name,
+                    "batch": a.recipient.batch or a.recipient.department,
+                    "gender": a.recipient.gender,
+                },
+            }
+            for a in preview_rows
+        ]
     history = list(
         AssignmentHistory.objects.filter(event=ev)
         .select_related("admin", "giver", "old_recipient", "new_recipient")
@@ -1103,6 +1210,19 @@ def api_admin_event_assignments(request, event_id: int):
                 for a in assignments
             ],
             "validation": validation,
+            "previousVersion": previous_version,
+            "availableVersions": [
+                {
+                    "version": r["assignment_version"],
+                    "count": r["count"],
+                    "spunCount": r["spun_count"],
+                    "isCurrent": r["assignment_version"] == ev.active_assignment_version,
+                    "createdAt": r["created_at"].isoformat() if r["created_at"] else None,
+                }
+                for r in version_rows
+            ],
+            "previewVersion": preview_version,
+            "previewAssignments": preview_assignments,
             "history": [
                 {
                     "id": h.id,

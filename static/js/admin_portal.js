@@ -27,6 +27,10 @@
   let editingEmp = null;
   let editGiverId = "";
   let showSecretPartners = false;
+  let availableVersions = [];
+  let previousVersion = null;
+  let rdPreviewRows = [];
+  let rdShowNames = true;
 
   function syncPartnerVisibilityUI() {
     const label = showSecretPartners
@@ -138,6 +142,8 @@
       eligibleParticipants = aData.eligibleParticipants || [];
       validation = aData.validation || null;
       history = aData.history || [];
+      availableVersions = aData.availableVersions || [];
+      previousVersion = aData.previousVersion ?? null;
     }
     if (eRes.ok) {
       const eData = await eRes.json();
@@ -310,13 +316,19 @@
       );
     }
 
-    const undoSpinBtn = document.getElementById("btn-undo-spin-again");
-    if (undoSpinBtn) {
-      const prevVer = currentEvent?.previousAssignmentVersion;
-      undoSpinBtn.classList.toggle("hidden", !prevVer);
-      if (prevVer) {
-        undoSpinBtn.textContent = `Undo Spin Again (Restore v${prevVer})`;
-      }
+    const hasPrevDraw = availableVersions.length > 1;
+    const prevLabel = previousVersion
+      ? `Before Partners / Undo (v${previousVersion})`
+      : "Before Partners / Restore Draw";
+    const restoreEmpBtn = document.getElementById("btn-restore-previous");
+    if (restoreEmpBtn) {
+      restoreEmpBtn.classList.toggle("hidden", !hasPrevDraw);
+      restoreEmpBtn.textContent = prevLabel;
+    }
+    const restoreRepBtn = document.getElementById("btn-open-restore-from-report");
+    if (restoreRepBtn) {
+      restoreRepBtn.classList.toggle("hidden", !hasPrevDraw);
+      restoreRepBtn.textContent = prevLabel;
     }
 
     const finBtn = document.getElementById("btn-finalize-bar");
@@ -341,14 +353,18 @@
       } else {
         tbody.innerHTML = employees
           .map((emp) => {
+            const beforeHtml = emp.beforeSecretPartner
+              ? `<div class="mt-0.5 text-[11px] text-gold-600">Before (v${emp.beforeSecretPartner.version}): ${esc(emp.beforeSecretPartner.fullName)}</div>`
+              : "";
             const partnerHtml = emp.secretPartner
               ? `<button type="button" data-edit-partner-id="${emp.id}" title="Click to edit Secret Partner" class="group text-left">
                   <div class="flex items-center gap-1.5 font-bold text-forest-900 group-hover:text-forest-700 group-hover:underline">
                     <span>${esc(emp.secretPartner.fullName)}</span>
                   </div>
                   <div class="text-[11px] text-forest-900/60">${esc(emp.secretPartner.employeeCode)} • ${esc(emp.secretPartner.batch || emp.secretPartner.department)}${emp.secretPartner.revealedAt ? " • Spun" : ""}</div>
+                  ${beforeHtml}
                 </button>`
-              : `<span class="text-xs text-forest-900/45">Not assigned yet</span>`;
+              : `<span class="text-xs text-forest-900/45">Not assigned yet</span>${beforeHtml}`;
 
             const contactLine = [emp.phone, emp.email].filter(Boolean).join(" • ") || "—";
             const metaLine = [emp.gender, emp.designation].filter(Boolean).join(" • ") || "Participant";
@@ -600,6 +616,114 @@
     .getElementById("btn-toggle-emp-partners")
     ?.addEventListener("click", togglePartnerColumn);
 
+  function renderRestorePreviewRows() {
+    const tbody = document.getElementById("rd-preview-body");
+    const toggleBtn = document.getElementById("btn-rd-toggle-names");
+    if (toggleBtn) toggleBtn.textContent = rdShowNames ? "Hide Names" : "Show Names";
+    if (!tbody) return;
+    if (rdPreviewRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="px-3 py-6 text-center text-forest-900/60">No assignments found for this version.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rdPreviewRows
+      .map(
+        (r) => `
+        <tr>
+          <td class="px-3 py-2">
+            <div class="font-semibold text-forest-950">${esc(r.giver.fullName)}</div>
+            <div class="text-[11px] text-forest-900/60">${esc(r.giver.employeeCode)} • ${esc(r.giver.batch)}</div>
+          </td>
+          <td class="px-3 py-2">
+            ${
+              rdShowNames
+                ? `<div class="font-semibold text-gold-600">${esc(r.recipient.fullName)}</div>
+                   <div class="text-[11px] text-forest-900/60">${esc(r.recipient.employeeCode)} • ${esc(r.recipient.batch)}</div>`
+                : `<span class="font-mono text-forest-900/55">•••••• (Hidden)</span>`
+            }
+          </td>
+          <td class="px-3 py-2 text-[11px]">
+            ${r.revealedAt ? `<span class="font-semibold text-forest-800">Already Spun</span>` : `<span class="text-forest-900/55">Not Spun</span>`}
+          </td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  async function loadRestorePreview(version) {
+    if (!currentEvent || !version) return;
+    const res = await window.kgsApiFetch(
+      `/api/admin/events/${currentEvent.id}/assignments?version=${encodeURIComponent(version)}`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      rdPreviewRows = data.previewAssignments || [];
+      renderRestorePreviewRows();
+    }
+  }
+
+  async function openRestoreDrawModal() {
+    if (!currentEvent || availableVersions.length <= 1) return;
+    const sel = document.getElementById("rd-version-select");
+    const resetBox = document.getElementById("rd-reset-spins");
+    const confirmBtn = document.getElementById("btn-confirm-restore-draw");
+    if (resetBox) resetBox.checked = false;
+
+    const restorable = availableVersions.filter((v) => !v.isCurrent);
+    if (sel) {
+      sel.innerHTML = restorable
+        .map(
+          (v) =>
+            `<option value="${v.version}">Draw v${v.version} (${v.count} pairs • ${v.spunCount} spun)</option>`
+        )
+        .join("");
+      const defaultVer = previousVersion || restorable[0]?.version;
+      if (defaultVer) sel.value = String(defaultVer);
+      if (confirmBtn) confirmBtn.textContent = `Restore Draw v${sel.value}`;
+    }
+
+    document.getElementById("modal-restore-draw")?.classList.remove("hidden");
+    if (sel?.value) await loadRestorePreview(sel.value);
+  }
+
+  document
+    .getElementById("btn-restore-previous")
+    ?.addEventListener("click", openRestoreDrawModal);
+  document
+    .getElementById("btn-open-restore-from-report")
+    ?.addEventListener("click", openRestoreDrawModal);
+  document.getElementById("btn-rd-toggle-names")?.addEventListener("click", () => {
+    rdShowNames = !rdShowNames;
+    renderRestorePreviewRows();
+  });
+  document.getElementById("rd-version-select")?.addEventListener("change", async (e) => {
+    const ver = e.target.value;
+    const confirmBtn = document.getElementById("btn-confirm-restore-draw");
+    if (confirmBtn) confirmBtn.textContent = `Restore Draw v${ver}`;
+    await loadRestorePreview(ver);
+  });
+  document.getElementById("btn-cancel-restore-draw")?.addEventListener("click", () => {
+    document.getElementById("modal-restore-draw")?.classList.add("hidden");
+  });
+  document.getElementById("btn-confirm-restore-draw")?.addEventListener("click", (e) =>
+    withBusy(e.currentTarget, async () => {
+      if (!currentEvent) return;
+      const version = Number(document.getElementById("rd-version-select")?.value);
+      const resetSpins = Boolean(document.getElementById("rd-reset-spins")?.checked);
+      const res = await window.kgsApiFetch(
+        `/api/admin/events/${currentEvent.id}/restore-draw`,
+        {
+          method: "POST",
+          body: JSON.stringify({ version, resetSpins }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) return showBanner("err", data.error || "Failed to restore draw.");
+      document.getElementById("modal-restore-draw")?.classList.add("hidden");
+      showBanner("ok", data.message);
+      await refreshAll();
+    })
+  );
+
   document.getElementById("btn-admin-logout")?.addEventListener("click", async () => {
     await window.kgsApiFetch("/api/auth/logout", { method: "POST" });
     window.location.href = "/admin/login";
@@ -622,41 +746,12 @@
   document.getElementById("btn-spin-again")?.addEventListener("click", (e) =>
     withBusy(e.currentTarget, async () => {
       if (!currentEvent) return;
-      if (
-        !window.confirm(
-          "Are you sure you want to run Spin Again? This assigns new Secret Partners and resets all employee spins."
-        )
-      ) {
-        return;
-      }
       const res = await window.kgsApiFetch(
         `/api/admin/events/${currentEvent.id}/reset-spins`,
         { method: "POST", body: JSON.stringify({}) }
       );
       const data = await res.json();
       if (!res.ok) return showBanner("err", data.error || "Spin Again failed.");
-      showBanner("ok", data.message);
-      await refreshAll();
-    })
-  );
-
-  document.getElementById("btn-undo-spin-again")?.addEventListener("click", (e) =>
-    withBusy(e.currentTarget, async () => {
-      if (!currentEvent) return;
-      const prevVer = currentEvent.previousAssignmentVersion;
-      if (
-        !window.confirm(
-          `Undo the last Spin Again and restore previous Secret Partner draw (v${prevVer}) along with original employee spin results?`
-        )
-      ) {
-        return;
-      }
-      const res = await window.kgsApiFetch(
-        `/api/admin/events/${currentEvent.id}/undo-spin-again`,
-        { method: "POST", body: JSON.stringify({}) }
-      );
-      const data = await res.json();
-      if (!res.ok) return showBanner("err", data.error || "Undo Spin Again failed.");
       showBanner("ok", data.message);
       await refreshAll();
     })
